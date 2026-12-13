@@ -551,6 +551,48 @@ body {
   margin-top: 12px;
 }
 
+/* 自定义确认弹窗 */
+.custom-confirm-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 2000; padding: 24px;
+}
+.custom-confirm-box {
+  background: #fff; border-radius: var(--radius);
+  max-width: 420px; width: 100%;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+.custom-confirm-message {
+  padding: 24px 20px 16px;
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+.custom-confirm-actions {
+  display: flex;
+  border-top: 1px solid var(--border);
+}
+.custom-confirm-actions .btn {
+  flex: 1;
+  border: none;
+  border-radius: 0;
+  padding: 14px;
+  font-size: 15px;
+  background: #fff;
+}
+.custom-confirm-actions .btn + .btn {
+  border-left: 1px solid var(--border);
+}
+.custom-confirm-actions .custom-confirm-ok {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+.custom-confirm-actions .custom-confirm-cancel {
+  color: var(--text-muted);
+}
+
 @media (max-width: 768px) {
   .mobile-menu-toggle { display: block; }
   .header-inner { padding: 10px 16px; }
@@ -601,7 +643,6 @@ body {
   <main class="content" id="content"></main>
 </div>
 
-<!-- 提示模态框 -->
 <div class="modal-overlay" id="tipsModal" style="display:none;">
   <div class="modal-content">
     <div class="modal-header">
@@ -624,7 +665,6 @@ body {
           <li><strong>想重做已经交过卷的试卷</strong>：要在这份试卷页面里点“重做”按钮，<strong>不是</strong>点左侧的试卷名——点左侧只是重新打开，会显示上次交卷的结果。</li>
           <li>刷新页面、关掉再打开，答题进度会保留（存在当前浏览器）。</li>
           <li>换浏览器、换设备、清缓存，答题进度和成绩不会跟过去。</li>
-          <li>如果网页提示“题库已更新”，刷新一下就是最新内容。</li>
         </ul>
       </div>
       <div class="modal-tab-content" id="tab-admin">
@@ -662,7 +702,7 @@ body {
 
 <script>
 /* ============================================================
-   默认题库数据（仓库里没有 data.json 时使用）
+   默认题库数据
    ============================================================ */
 const DEFAULT_DATA = {
   version: 1,
@@ -913,7 +953,38 @@ function typeLabel(type) {
 }
 
 /* ============================================================
-   简单富文本渲染（支持 # 标题、**加粗**、- 列表、空行分段）
+   自定义确认弹窗（替代原生 confirm，避免微信出现“关闭网页”）
+   ============================================================ */
+function showConfirm(message) {
+  return new Promise((resolve) => {
+    const overlay = document.createElement('div');
+    overlay.className = 'custom-confirm-overlay';
+    overlay.innerHTML = `
+      <div class="custom-confirm-box">
+        <div class="custom-confirm-message">${escapeHtml(message)}</div>
+        <div class="custom-confirm-actions">
+          <button class="btn custom-confirm-cancel">取消</button>
+          <button class="btn custom-confirm-ok">确定</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+
+    function close(result) {
+      if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
+      resolve(result);
+    }
+
+    overlay.querySelector('.custom-confirm-ok').addEventListener('click', () => close(true));
+    overlay.querySelector('.custom-confirm-cancel').addEventListener('click', () => close(false));
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay) close(false);
+    });
+  });
+}
+
+/* ============================================================
+   简单富文本渲染
    ============================================================ */
 function inlineFormat(text) {
   let s = escapeHtml(text);
@@ -1022,7 +1093,7 @@ function formatTime(seconds) {
 }
 
 /* ============================================================
-   计时（累计模型）
+   计时
    ============================================================ */
 function getRemainingSeconds() {
   const s = appState.paperSession;
@@ -1193,17 +1264,17 @@ function renderSidebar() {
 
   const adminLink = document.getElementById('sidebarAdminLink');
   if (adminLink) {
-    adminLink.addEventListener('click', () => {
+    adminLink.addEventListener('click', async () => {
       if (appState.editingPaper) {
-        if (!confirm('正在编辑试卷，离开将丢失未保存的修改，确定吗？')) return;
+        if (!(await showConfirm('正在编辑试卷，离开将丢失未保存的修改，确定吗？'))) return;
         appState.editingPaper = null;
       }
       if (appState.editingReading) {
-        if (!confirm('正在编辑阅读材料，离开将丢失未保存的修改，确定吗？')) return;
+        if (!(await showConfirm('正在编辑阅读材料，离开将丢失未保存的修改，确定吗？'))) return;
         appState.editingReading = null;
       }
       if (appState.importSubjectId) {
-        if (!confirm('正在导入试卷，离开将丢失已粘贴的内容，确定吗？')) return;
+        if (!(await showConfirm('正在导入试卷，离开将丢失已粘贴的内容，确定吗？'))) return;
         appState.importSubjectId = null;
       }
       appState.currentView = 'admin';
@@ -1222,18 +1293,16 @@ function renderSidebar() {
   });
 
   sidebar.querySelectorAll('.paper-item').forEach(item => {
-    item.addEventListener('click', () => {
-      if (startPaper(item.dataset.paperId)) {
-        closeMobileSidebar();
-      }
+    item.addEventListener('click', async () => {
+      const ok = await startPaper(item.dataset.paperId);
+      if (ok) closeMobileSidebar();
     });
   });
 
   sidebar.querySelectorAll('.reading-item').forEach(item => {
-    item.addEventListener('click', () => {
-      if (openReading(item.dataset.readingId)) {
-        closeMobileSidebar();
-      }
+    item.addEventListener('click', async () => {
+      const ok = await openReading(item.dataset.readingId);
+      if (ok) closeMobileSidebar();
     });
   });
 }
@@ -1245,17 +1314,17 @@ function closeMobileSidebar() {
 /* ============================================================
    开始 / 恢复试卷
    ============================================================ */
-function startPaper(paperId) {
+async function startPaper(paperId) {
   if (appState.editingPaper) {
-    if (!confirm('正在编辑试卷，切换将丢失未保存的修改，确定要切换吗？')) return false;
+    if (!(await showConfirm('正在编辑试卷，切换将丢失未保存的修改，确定要切换吗？'))) return false;
     appState.editingPaper = null;
   }
   if (appState.editingReading) {
-    if (!confirm('正在编辑阅读材料，切换将丢失未保存的修改，确定要切换吗？')) return false;
+    if (!(await showConfirm('正在编辑阅读材料，切换将丢失未保存的修改，确定要切换吗？'))) return false;
     appState.editingReading = null;
   }
   if (appState.importSubjectId) {
-    if (!confirm('正在导入试卷，切换将丢失已粘贴的内容，确定要切换吗？')) return false;
+    if (!(await showConfirm('正在导入试卷，切换将丢失已粘贴的内容，确定要切换吗？'))) return false;
     appState.importSubjectId = null;
   }
 
@@ -1295,17 +1364,17 @@ function startPaper(paperId) {
   return true;
 }
 
-function openReading(readingId) {
+async function openReading(readingId) {
   if (appState.editingPaper) {
-    if (!confirm('正在编辑试卷，切换将丢失未保存的修改，确定要切换吗？')) return false;
+    if (!(await showConfirm('正在编辑试卷，切换将丢失未保存的修改，确定要切换吗？'))) return false;
     appState.editingPaper = null;
   }
   if (appState.editingReading) {
-    if (!confirm('正在编辑阅读材料，切换将丢失未保存的修改，确定要切换吗？')) return false;
+    if (!(await showConfirm('正在编辑阅读材料，切换将丢失未保存的修改，确定要切换吗？'))) return false;
     appState.editingReading = null;
   }
   if (appState.importSubjectId) {
-    if (!confirm('正在导入试卷，切换将丢失已粘贴的内容，确定要切换吗？')) return false;
+    if (!(await showConfirm('正在导入试卷，切换将丢失已粘贴的内容，确定要切换吗？'))) return false;
     appState.importSubjectId = null;
   }
 
@@ -1531,19 +1600,19 @@ function bindPaperEvents() {
   });
 
   const submitBtn = document.getElementById('submitBtn');
-  if (submitBtn) submitBtn.addEventListener('click', () => {
+  if (submitBtn) submitBtn.addEventListener('click', async () => {
     const unanswered = paper.questions.filter(qq =>
       !isAnswered(qq, progress.answers[qq.id])
     ).length;
     const msg = unanswered > 0
       ? `还有 ${unanswered} 道题未作答，确定交卷吗？`
       : '确定要交卷吗？';
-    if (confirm(msg)) submitPaper();
+    if (await showConfirm(msg)) submitPaper();
   });
 
   const retryBtn = document.getElementById('retryBtn');
-  if (retryBtn) retryBtn.addEventListener('click', () => {
-    if (!confirm('确定重做这份试卷吗？之前的作答记录会清空。')) return;
+  if (retryBtn) retryBtn.addEventListener('click', async () => {
+    if (!(await showConfirm('确定重做这份试卷吗？之前的作答记录会清空。'))) return;
     stopTimerLoop();
     appState.paperSession = null;
     clearProgress(paper.id);
@@ -1710,7 +1779,7 @@ function renderAdmin() {
 }
 
 function bindAdminEvents() {
-  document.getElementById('addSubjectBtn').addEventListener('click', () => {
+  document.getElementById('addSubjectBtn').addEventListener('click', async () => {
     const name = prompt('请输入新科目名称：');
     if (!name || !name.trim()) return;
     appState.data.subjects.push({
@@ -1724,7 +1793,7 @@ function bindAdminEvents() {
   });
 
   document.querySelectorAll('[data-action="rename-subject"]').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const subject = appState.data.subjects.find(s => s.id === btn.dataset.subjectId);
       if (!subject) return;
       const name = prompt('修改科目名称：', subject.name);
@@ -1737,10 +1806,10 @@ function bindAdminEvents() {
   });
 
   document.querySelectorAll('[data-action="delete-subject"]').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const subject = appState.data.subjects.find(s => s.id === btn.dataset.subjectId);
       if (!subject) return;
-      if (!confirm(`确定删除科目「${subject.name}」及其下所有试卷和阅读材料吗？`)) return;
+      if (!(await showConfirm(`确定删除科目「${subject.name}」及其下所有试卷和阅读材料吗？`))) return;
       appState.data.subjects = appState.data.subjects.filter(s => s.id !== subject.id);
       saveData();
       render();
@@ -1801,12 +1870,12 @@ function bindAdminEvents() {
   });
 
   document.querySelectorAll('[data-action="delete-paper"]').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const subject = appState.data.subjects.find(s => s.id === btn.dataset.subjectId);
       if (!subject) return;
       const paper = subject.papers.find(p => p.id === btn.dataset.paperId);
       if (!paper) return;
-      if (!confirm(`确定删除试卷「${paper.title}」吗？`)) return;
+      if (!(await showConfirm(`确定删除试卷「${paper.title}」吗？`))) return;
       subject.papers = subject.papers.filter(p => p.id !== paper.id);
       saveData();
       render();
@@ -1849,13 +1918,13 @@ function bindAdminEvents() {
   });
 
   document.querySelectorAll('[data-action="delete-reading"]').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       const subject = appState.data.subjects.find(s => s.id === btn.dataset.subjectId);
       if (!subject) return;
       const readings = subject.readings || [];
       const r = readings.find(x => x.id === btn.dataset.readingId);
       if (!r) return;
-      if (!confirm(`确定删除阅读材料「${r.title}」吗？`)) return;
+      if (!(await showConfirm(`确定删除阅读材料「${r.title}」吗？`))) return;
       subject.readings = readings.filter(x => x.id !== r.id);
       saveData();
       render();
@@ -1878,15 +1947,15 @@ function bindAdminEvents() {
   document.getElementById('importAllBtn').addEventListener('click', () => {
     document.getElementById('importAllFile').click();
   });
-  document.getElementById('importAllFile').addEventListener('change', (e) => {
+  document.getElementById('importAllFile').addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
+    reader.onload = async () => {
       try {
         const data = JSON.parse(reader.result);
         if (!data || !Array.isArray(data.subjects)) throw new Error('文件格式不正确');
-        if (!confirm('导入将覆盖当前所有数据，确定吗？')) return;
+        if (!(await showConfirm('导入将覆盖当前所有数据，确定吗？'))) return;
         data.subjects.forEach(s => { if (!Array.isArray(s.readings)) s.readings = []; });
         appState.data = data;
         saveData();
@@ -1901,8 +1970,8 @@ function bindAdminEvents() {
     e.target.value = '';
   });
 
-  document.getElementById('resetBtn').addEventListener('click', () => {
-    if (!confirm('确定重置为默认数据吗？当前所有修改会丢失。')) return;
+  document.getElementById('resetBtn').addEventListener('click', async () => {
+    if (!(await showConfirm('确定重置为默认数据吗？当前所有修改会丢失。'))) return;
     appState.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
     saveData();
     render();
@@ -2068,6 +2137,7 @@ function doImport() {
     : `已导入 ${createdTitles.length} 份试卷：\n${createdTitles.join('\n')}\n\n记得导出并替换 data.json 才会发布给其他人。`;
   alert(msg);
 }
+
 function validatePaperJson(obj) {
   const errors = [];
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
@@ -2150,7 +2220,7 @@ function validatePaperJson(obj) {
 }
 
 /* ============================================================
-   试卷编辑器（手动输入）
+   试卷编辑器
    ============================================================ */
 function openPaperEditor(subjectId, paperId) {
   const subject = appState.data.subjects.find(s => s.id === subjectId);
@@ -2318,14 +2388,14 @@ function collectEditorState() {
 }
 
 function bindEditorEvents() {
-  document.getElementById('editorBackBtn').addEventListener('click', () => {
-    if (!confirm('返回后未保存的修改会丢失，确定吗？')) return;
+  document.getElementById('editorBackBtn').addEventListener('click', async () => {
+    if (!(await showConfirm('返回后未保存的修改会丢失，确定吗？'))) return;
     appState.editingPaper = null;
     appState.currentView = 'admin';
     render();
   });
-  document.getElementById('editorCancelBtn').addEventListener('click', () => {
-    if (!confirm('取消后未保存的修改会丢失，确定吗？')) return;
+  document.getElementById('editorCancelBtn').addEventListener('click', async () => {
+    if (!(await showConfirm('取消后未保存的修改会丢失，确定吗？'))) return;
     appState.editingPaper = null;
     appState.currentView = 'admin';
     render();
@@ -2372,10 +2442,10 @@ function bindEditorEvents() {
   });
 
   document.querySelectorAll('[data-action="delete-q"]').forEach(btn => {
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       collectEditorState();
       const idx = parseInt(btn.dataset.qIndex);
-      if (!confirm('确定删除这道题吗？')) return;
+      if (!(await showConfirm('确定删除这道题吗？'))) return;
       appState.editingPaper.questions.splice(idx, 1);
       render();
     });
@@ -2416,7 +2486,7 @@ function bindEditorEvents() {
     });
   });
 
-  document.getElementById('savePaperBtn').addEventListener('click', () => {
+  document.getElementById('savePaperBtn').addEventListener('click', async () => {
     collectEditorState();
     const paper = appState.editingPaper;
     const subject = appState.data.subjects.find(s => s.id === appState.editingPaperSubjectId);
@@ -2440,7 +2510,7 @@ function bindEditorEvents() {
 
   const saveAsNewBtn = document.getElementById('saveAsNewBtn');
   if (saveAsNewBtn) {
-    saveAsNewBtn.addEventListener('click', () => {
+    saveAsNewBtn.addEventListener('click', async () => {
       collectEditorState();
       const paper = appState.editingPaper;
       const subject = appState.data.subjects.find(s => s.id === appState.editingPaperSubjectId);
@@ -2521,14 +2591,14 @@ function renderReadingEditor() {
     </div>
   `;
 
-  document.getElementById('readingEditorBackBtn').addEventListener('click', () => {
-    if (!confirm('返回后未保存的修改会丢失，确定吗？')) return;
+  document.getElementById('readingEditorBackBtn').addEventListener('click', async () => {
+    if (!(await showConfirm('返回后未保存的修改会丢失，确定吗？'))) return;
     appState.editingReading = null;
     appState.currentView = 'admin';
     render();
   });
-  document.getElementById('readingEditorCancelBtn').addEventListener('click', () => {
-    if (!confirm('取消后未保存的修改会丢失，确定吗？')) return;
+  document.getElementById('readingEditorCancelBtn').addEventListener('click', async () => {
+    if (!(await showConfirm('取消后未保存的修改会丢失，确定吗？'))) return;
     appState.editingReading = null;
     appState.currentView = 'admin';
     render();
@@ -2563,11 +2633,11 @@ function renderReadingEditor() {
 }
 
 /* ============================================================
-   管理员登录 / 退出（持久化）
+   管理员登录 / 退出
    ============================================================ */
-document.getElementById('adminToggleBtn').addEventListener('click', () => {
+document.getElementById('adminToggleBtn').addEventListener('click', async () => {
   if (appState.isAdmin) {
-    if (!confirm('确定退出管理员模式吗？')) return;
+    if (!(await showConfirm('确定退出管理员模式吗？'))) return;
     localStorage.removeItem(ADMIN_LOGIN_KEY);
     appState.isAdmin = false;
     appState.editingPaper = null;
@@ -2592,7 +2662,7 @@ document.getElementById('adminToggleBtn').addEventListener('click', () => {
 });
 
 /* ============================================================
-   提示按钮与标签切换
+   提示按钮
    ============================================================ */
 document.getElementById('tipsBtn').addEventListener('click', () => {
   document.getElementById('tipsModal').style.display = 'flex';
@@ -2616,14 +2686,14 @@ document.querySelectorAll('.modal-tab').forEach(tab => {
 });
 
 /* ============================================================
-   手机端菜单切换
+   手机端菜单
    ============================================================ */
 document.getElementById('mobileMenuToggle').addEventListener('click', () => {
   document.getElementById('sidebar').classList.toggle('mobile-open');
 });
 
 /* ============================================================
-   页面可见性 / 关闭前暂停计时
+   页面可见性暂停计时
    ============================================================ */
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && appState.paperSession) {
@@ -2631,12 +2701,9 @@ document.addEventListener('visibilitychange', () => {
     if (appState.currentView === 'paper') render();
   }
 });
-window.addEventListener('beforeunload', () => {
-  if (appState.paperSession) pauseTimerSegment();
-});
 
 /* ============================================================
-   启动：从 data.json 加载题库
+   启动
    ============================================================ */
 async function bootstrap() {
   let remote = null;
@@ -2646,9 +2713,7 @@ async function bootstrap() {
       const j = await res.json();
       if (j && Array.isArray(j.subjects)) remote = j;
     }
-  } catch (e) {
-    // file:// 打开或网络失败，忽略，走缓存/默认
-  }
+  } catch (e) {}
 
   const cachedRaw = localStorage.getItem(STORAGE_KEY);
   let cached = null;
