@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刷题练习系统</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #f5f7fa;
+  --card-bg: #ffffff;
+  --text: #1f2937;
+  --text-muted: #6b7280;
+  --primary: #3b82f6;
+  --primary-dark: #2563eb;
+  --success: #10b981;
+  --success-bg: #ecfdf5;
+  --danger: #ef4444;
+  --danger-bg: #fef2f2;
+  --border: #e5e7eb;
+  --radius: 8px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+.header {
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  gap: 12px;
+}
+.logo { font-size: 20px; font-weight: 700; }
+.header-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.admin-badge {
+  font-size: 12px; padding: 2px 10px; background: #fef3c7; color: #92400e;
+  border-radius: 999px; font-weight: 600;
+}
+.mobile-menu-toggle {
+  display: none;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: var(--radius);
+  font-size: 16px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.layout {
+  display: flex;
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: calc(100vh - 57px);
+}
+
+.sidebar {
+  width: 260px; flex-shrink: 0; background: #fff;
+  border-right: 1px solid var(--border);
+  padding: 16px 12px; overflow-y: auto;
+  max-height: calc(100vh - 57px);
+  position: sticky; top: 57px;
+}
+.sidebar-title {
+  font-size: 12px; font-weight: 600; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.05em;
+  padding: 4px 8px 8px;
+}
+.admin-panel-link {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 10px; cursor: pointer; border-radius: var(--radius);
+  font-size: 14px; font-weight: 600; color: var(--primary-dark);
+  background: #eff6ff; margin-bottom: 12px;
+  transition: background 0.15s;
+}
+.admin-panel-link:hover, .admin-panel-link.active { background: #dbeafe; }
+.subject-group { margin-bottom: 4px; }
+.subject-header {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px; cursor: pointer; border-radius: var(--radius);
+  user-select: none; transition: background 0.15s;
+}
+.subject-header:hover { background: #f3f4f6; }
+.subject-toggle {
+  font-size: 10px; color: var(--text-muted); transition: transform 0.2s;
+  display: inline-block;
+}
+.subject-group.collapsed .subject-toggle { transform: rotate(-90deg); }
+.subject-group.collapsed .paper-list { display: none; }
+.subject-name { font-weight: 600; font-size: 14px; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paper-count {
+  font-size: 11px; color: var(--text-muted);
+  background: #f3f4f6; padding: 1px 7px; border-radius: 999px;
+}
+.paper-list { padding-left: 8px; }
+.group-label {
+  font-size: 11px; color: var(--text-muted);
+  padding: 8px 8px 4px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.05em;
+}
+.paper-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 8px; font-size: 13px; cursor: pointer;
+  border-radius: var(--radius); color: var(--text);
+  transition: background 0.15s;
+}
+.paper-item:hover { background: #f3f4f6; }
+.paper-item.active { background: #eff6ff; color: var(--primary-dark); font-weight: 600; }
+.paper-icon { font-size: 12px; }
+.paper-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.paper-time { font-size: 11px; color: var(--text-muted); }
+.reading-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 8px; font-size: 13px; cursor: pointer;
+  border-radius: var(--radius); color: var(--text);
+  transition: background 0.15s;
+}
+.reading-item:hover { background: #f3f4f6; }
+.reading-item.active { background: #eff6ff; color: var(--primary-dark); font-weight: 600; }
+.reading-icon { font-size: 12px; }
+
+.content { flex: 1; padding: 24px 32px; min-width: 0; }
+
+.welcome-view { max-width: 600px; margin: 60px auto; text-align: center; }
+.welcome-view h2 { font-size: 26px; margin-bottom: 12px; }
+.welcome-view p { color: var(--text-muted); margin-bottom: 24px; }
+
+.paper-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+}
+.paper-title-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.paper-title-row h2 { font-size: 22px; }
+.paper-subject-tag {
+  font-size: 12px; background: #eff6ff; color: var(--primary-dark);
+  padding: 2px 10px; border-radius: 999px;
+}
+.paper-meta {
+  display: flex; align-items: center; gap: 16px;
+  font-size: 14px; color: var(--text-muted); flex-wrap: wrap;
+}
+.timer {
+  font-family: monospace; font-size: 18px; font-weight: 700;
+  color: var(--primary-dark); background: #eff6ff;
+  padding: 2px 12px; border-radius: var(--radius);
+}
+.timer.warning { color: var(--danger); background: var(--danger-bg); }
+.timer-hint { font-size: 12px; color: var(--text-muted); }
+.result-summary { font-weight: 600; color: var(--primary-dark); }
+
+.question-card {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 24px; margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.question-stem {
+  display: flex; gap: 8px; margin-bottom: 20px;
+  font-size: 16px; line-height: 1.7;
+}
+.question-type-tag {
+  flex-shrink: 0; font-size: 11px; font-weight: 600;
+  padding: 2px 8px; border-radius: 4px; height: fit-content;
+}
+.question-type-tag.single { background: #dbeafe; color: #1e40af; }
+.question-type-tag.multiple { background: #fef3c7; color: #92400e; }
+.question-type-tag.judge { background: #d1fae5; color: #065f46; }
+
+.options { display: flex; flex-direction: column; gap: 10px; }
+.option {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px; border: 1.5px solid var(--border);
+  border-radius: var(--radius); background: #fff;
+  cursor: pointer; text-align: left; font-size: 15px;
+  color: var(--text); transition: all 0.15s; font-family: inherit;
+  width: 100%;
+}
+.option:hover:not(:disabled) { border-color: var(--primary); background: #f8faff; }
+.option.selected { border-color: var(--primary); background: #eff6ff; }
+.option.correct { border-color: var(--success); background: var(--success-bg); }
+.option.wrong { border-color: var(--danger); background: var(--danger-bg); }
+.option:disabled { cursor: default; }
+.option-label {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #f3f4f6; display: flex; align-items: center;
+  justify-content: center; font-weight: 600; font-size: 13px; flex-shrink: 0;
+}
+.option.selected .option-label { background: var(--primary); color: #fff; }
+.option.correct .option-label { background: var(--success); color: #fff; }
+.option.wrong .option-label { background: var(--danger); color: #fff; }
+.judge-option { flex: 1; justify-content: center; font-weight: 600; padding: 16px; }
+.judge-option .judge-icon { font-size: 18px; }
+
+.nav-bar { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.nav-bar .btn { flex: 1; min-width: 100px; }
+
+.btn {
+  padding: 9px 16px; border: 1px solid var(--border);
+  background: #fff; border-radius: var(--radius);
+  cursor: pointer; font-size: 14px; font-family: inherit;
+  color: var(--text); transition: all 0.15s;
+}
+.btn:hover:not(:disabled) { background: #f9fafb; border-color: #d1d5db; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--primary-dark); border-color: var(--primary-dark); }
+.btn-danger { color: var(--danger); border-color: #fecaca; }
+.btn-danger:hover:not(:disabled) { background: var(--danger-bg); }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-ghost { border-color: transparent; background: transparent; }
+
+.question-grid-panel {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+}
+.grid-title { font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+.question-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.grid-cell {
+  width: 36px; height: 36px; border-radius: var(--radius);
+  border: 1.5px solid var(--border); background: #fff;
+  cursor: pointer; font-size: 13px; font-family: inherit;
+  color: var(--text); transition: all 0.15s;
+}
+.grid-cell:hover { border-color: var(--primary); }
+.grid-cell.answered { background: #eff6ff; border-color: #93c5fd; }
+.grid-cell.current {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(59,130,246,0.2);
+  font-weight: 700;
+}
+.grid-cell.correct { background: var(--success); border-color: var(--success); color: #fff; }
+.grid-cell.wrong { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+.feedback {
+  display: flex; gap: 12px; padding: 16px;
+  border-radius: var(--radius); margin-top: 16px;
+}
+.feedback.correct { background: var(--success-bg); border: 1px solid #a7f3d0; }
+.feedback.wrong { background: var(--danger-bg); border: 1px solid #fecaca; }
+.feedback-icon {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; font-weight: 700; color: #fff; flex-shrink: 0;
+}
+.feedback.correct .feedback-icon { background: var(--success); }
+.feedback.wrong .feedback-icon { background: var(--danger); }
+.feedback-content { font-size: 14px; }
+.feedback-line { margin-bottom: 4px; }
+
+.reading-view { max-width: 800px; }
+.reading-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 20px; flex-wrap: wrap;
+}
+.reading-header h2 { font-size: 22px; }
+.reading-content {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  line-height: 1.8;
+  font-size: 15px;
+  box-shadow: var(--shadow);
+}
+.reading-content h3 { font-size: 20px; margin: 20px 0 12px; }
+.reading-content h4 { font-size: 17px; margin: 16px 0 10px; }
+.reading-content h5 { font-size: 15px; margin: 14px 0 8px; }
+.reading-content h3:first-child,
+.reading-content h4:first-child,
+.reading-content h5:first-child { margin-top: 0; }
+.reading-content p { margin-bottom: 12px; }
+.reading-content p:last-child { margin-bottom: 0; }
+.reading-content ul { margin: 8px 0 12px 24px; }
+.reading-content li { margin-bottom: 6px; }
+.reading-content strong { font-weight: 700; }
+
+.admin-view { max-width: 900px; }
+.admin-header { margin-bottom: 24px; }
+.admin-header h2 { font-size: 22px; margin-bottom: 6px; }
+.admin-hint { color: var(--text-muted); font-size: 13px; }
+.admin-section {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+}
+.section-header {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 8px;
+}
+.section-header h3 { font-size: 16px; }
+
+.admin-subject {
+  border: 1px solid var(--border); border-radius: var(--radius);
+  margin-bottom: 12px; overflow: hidden;
+}
+.admin-subject-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px; background: #f9fafb; flex-wrap: wrap; gap: 8px;
+}
+.admin-subject-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.admin-paper-list { padding: 8px 16px; }
+.admin-paper-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid #f3f4f6;
+  flex-wrap: wrap; gap: 8px;
+}
+.admin-paper-row:last-child { border-bottom: none; }
+.paper-info { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.paper-meta-small { font-size: 12px; color: var(--text-muted); }
+.paper-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+.empty-hint { color: var(--text-muted); font-size: 13px; padding: 8px 0; }
+.data-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.hint-text { color: var(--text-muted); font-size: 12px; margin-top: 12px; }
+.admin-subsection {
+  margin-top: 12px;
+  border-top: 1px dashed var(--border);
+  padding-top: 12px;
+}
+.admin-subsection-title {
+  font-size: 13px; font-weight: 600;
+  color: var(--text-muted); margin-bottom: 8px;
+}
+.admin-reading-row {
+  display: flex; justify-content: space-between;
+  align-items: center; padding: 8px 0;
+  flex-wrap: wrap; gap: 8px;
+  border-bottom: 1px solid #f3f4f6;
+}
+.admin-reading-row:last-child { border-bottom: none; }
+
+.editor-view, .import-view { max-width: 900px; }
+.editor-header { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+.editor-header h2 { font-size: 22px; }
+.editor-meta {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 20px;
+  margin-bottom: 20px; display: flex; flex-wrap: wrap;
+  gap: 20px; align-items: center;
+}
+.editor-meta label { display: flex; align-items: center; gap: 8px; font-size: 14px; flex-wrap: wrap; }
+.editor-meta input[type="text"] {
+  padding: 6px 10px; border: 1px solid var(--border);
+  border-radius: 6px; font-size: 14px; font-family: inherit; width: 260px;
+}
+.editor-meta input[type="number"] {
+  padding: 6px 10px; border: 1px solid var(--border);
+  border-radius: 6px; font-size: 14px; font-family: inherit; width: 80px;
+}
+.subject-tag { font-size: 13px; color: var(--text-muted); }
+
+.question-editor {
+  background: #fff; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 20px; margin-bottom: 16px;
+}
+.qe-header {
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 12px; flex-wrap: wrap;
+}
+.qe-number { font-weight: 600; font-size: 14px; }
+.qe-type-select {
+  padding: 4px 8px; border: 1px solid var(--border);
+  border-radius: 6px; font-size: 13px; font-family: inherit;
+}
+.qe-actions { display: flex; gap: 4px; margin-left: auto; }
+.qe-stem {
+  width: 100%; min-height: 60px; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 6px;
+  font-size: 14px; font-family: inherit;
+  resize: vertical; margin-bottom: 12px;
+}
+.question-options-editor { padding-top: 8px; }
+.editor-label {
+  font-size: 13px; font-weight: 600;
+  color: var(--text-muted); display: block; margin-bottom: 8px;
+}
+.option-editor {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap;
+}
+.option-label-badge {
+  width: 24px; height: 24px; border-radius: 50%;
+  background: #f3f4f6; display: flex; align-items: center;
+  justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0;
+}
+.option-text-input {
+  flex: 1; min-width: 140px; padding: 6px 10px; border: 1px solid var(--border);
+  border-radius: 6px; font-size: 14px; font-family: inherit;
+}
+.answer-check {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 12px; color: var(--text-muted);
+  white-space: nowrap; cursor: pointer;
+}
+.editor-actions { margin-bottom: 16px; }
+.editor-footer {
+  display: flex; gap: 10px; padding: 20px 0;
+  border-top: 1px solid var(--border); flex-wrap: wrap;
+}
+
+.import-textarea {
+  width: 100%;
+  min-height: 280px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: "Consolas", "Monaco", monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  margin: 12px 0;
+}
+.import-errors {
+  background: var(--danger-bg);
+  border: 1px solid #fecaca;
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin: 12px 0;
+  color: var(--danger);
+  font-size: 13px;
+}
+.import-errors:empty { display: none; }
+.import-errors ul { margin: 4px 0 0 20px; }
+.import-errors li { margin-bottom: 4px; }
+.import-format-hint {
+  background: #f9fafb;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+}
+.import-format-hint code {
+  background: #fff;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.reading-editor-title {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 16px;
+  font-family: inherit;
+  margin-bottom: 12px;
+}
+.reading-editor-content {
+  width: 100%;
+  min-height: 320px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  line-height: 1.7;
+  resize: vertical;
+}
+.reading-format-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 8px 0 16px;
+  line-height: 1.8;
+}
+.reading-format-hint code {
+  background: #f3f4f6;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000; padding: 16px;
+}
+.modal-content {
+  background: #fff; border-radius: var(--radius);
+  max-width: 600px; width: 100%;
+  max-height: 85vh; overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+  display: flex; flex-direction: column;
+}
+.modal-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 20px; border-bottom: 1px solid var(--border);
+}
+.modal-header h3 { font-size: 16px; }
+.modal-tabs {
+  display: flex; gap: 4px;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-tab {
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.modal-tab.active {
+  color: var(--primary-dark);
+  border-bottom-color: var(--primary);
+  font-weight: 600;
+}
+.modal-body { padding: 20px; overflow-y: auto; }
+.modal-tab-content { display: none; }
+.modal-tab-content.active { display: block; }
+.modal-tab-content ul { padding-left: 20px; color: var(--text); }
+.modal-tab-content li { margin-bottom: 10px; font-size: 14px; line-height: 1.7; }
+.modal-tab-content strong { color: var(--text); }
+.modal-tab-content .step-list { counter-reset: step; list-style: none; padding-left: 0; }
+.modal-tab-content .step-list li { counter-increment: step; position: relative; padding-left: 30px; }
+.modal-tab-content .step-list li::before {
+  content: counter(step);
+  position: absolute; left: 0; top: 2px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--primary); color: #fff;
+  font-size: 12px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.modal-tab-content .tip-note {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #92400e;
+  margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+  .mobile-menu-toggle { display: block; }
+  .header-inner { padding: 10px 16px; }
+  .logo { font-size: 17px; }
+  .layout { flex-direction: column; }
+  .sidebar {
+    display: none;
+    width: 100%;
+    max-height: 45vh;
+    position: static;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar.mobile-open { display: block; }
+  .content { padding: 16px; }
+  .paper-title-row h2 { font-size: 18px; }
+  .question-card { padding: 16px; }
+  .question-stem { font-size: 15px; }
+  .option { padding: 10px 12px; font-size: 14px; }
+  .nav-bar .btn { font-size: 13px; padding: 8px 12px; }
+  .grid-cell { width: 32px; height: 32px; font-size: 12px; }
+  .editor-meta input[type="text"] { width: 100%; }
+  .editor-meta { flex-direction: column; align-items: stretch; }
+  .admin-subject-actions { width: 100%; }
+  .paper-actions { width: 100%; }
+  .import-textarea { min-height: 200px; }
+  .reading-content { padding: 20px; }
+  .reading-editor-content { min-height: 220px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="科目菜单">☰</button>
+    <h1 class="logo">📚 刷题练习系统</h1>
+    <div class="header-right">
+      <button class="btn btn-ghost" id="tipsBtn">💡 提示</button>
+      <span class="admin-badge" id="adminBadge" style="display:none;">管理员</span>
+      <button class="btn btn-ghost" id="adminToggleBtn">管理员登录</button>
+    </div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="content" id="content"></main>
+</div>
+
+<!-- 提示模态框 -->
+<div class="modal-overlay" id="tipsModal" style="display:none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>💡 使用提示</h3>
+      <button class="btn btn-ghost" id="closeTipsBtn">✕</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" data-tab="user">使用者提示</button>
+      <button class="modal-tab" data-tab="admin">管理员提示</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tab-content active" id="tab-user">
+        <ul>
+          <li>点左侧科目可以展开 / 折叠内容列表（手机上点左上角 ☰ 打开科目菜单）。</li>
+          <li>点 📝 试卷开始做题；点 📖 阅读材料可以查看知识点，只读，不计时。</li>
+          <li><strong>倒计时在第一次点选选项时启动</strong>。翻题号、看题目都不计时。</li>
+          <li>切到其他标签页、窗口或别的试卷时，计时会<strong>自动暂停</strong>；回来后不会自动继续，需要<strong>点一次选项</strong>才恢复。</li>
+          <li>做题过程中可以自由跳题、修改答案，交卷前都不算最终结果。</li>
+          <li>交卷后可以看到每道题的对错、你的答案和正确答案。</li>
+          <li><strong>想重做已经交过卷的试卷</strong>：要在这份试卷页面里点“重做”按钮，<strong>不是</strong>点左侧的试卷名——点左侧只是重新打开，会显示上次交卷的结果。</li>
+          <li>刷新页面、关掉再打开，答题进度会保留（存在当前浏览器）。</li>
+          <li>换浏览器、换设备、清缓存，答题进度和成绩不会跟过去。</li>
+          <li>如果网页提示“题库已更新”，刷新一下就是最新内容。</li>
+        </ul>
+      </div>
+      <div class="modal-tab-content" id="tab-admin">
+        <ul>
+          <li><strong>登录</strong>：右上角“管理员登录”，输入密码（默认 <code>admin123</code>，可在代码顶部 <code>ADMIN_PASSWORD</code> 处修改）。</li>
+          <li><strong>登录会记住</strong>：关页面、刷新后重新打开仍是管理员，只有点“退出管理员”才恢复普通用户。</li>
+          <li><strong>管理面板</strong>：侧边栏顶部“⚙️ 管理面板”，或右上角进入。</li>
+          <li><strong>加试卷</strong>：每个科目行有“+ 导入试卷”（粘贴 JSON 或选文件）和“+ 手动输入”（逐题编辑）。</li>
+          <li><strong>导出单张试卷</strong>：每张试卷行有“导出”按钮，下载单个试卷 JSON。</li>
+          <li><strong>加阅读材料</strong>：每个科目行有“+ 阅读材料”，支持简单格式（详见编辑页提示）。</li>
+          <li><strong>防止误丢修改</strong>：在编辑试卷或阅读材料时，点左侧其他内容会先弹确认框。</li>
+        </ul>
+        <p style="margin-top:16px;font-weight:700;">发布给别人看的完整步骤（重点）</p>
+        <p style="font-size:13px;color:#6b7280;margin-bottom:8px;">题库是从仓库根目录的 <code>data.json</code> 加载的。你在网页里改的内容只存在你自己浏览器，必须导出并替换仓库里的 <code>data.json</code>，别人才能看到。</p>
+        <ol class="step-list">
+          <li>在管理面板改完所有试卷和阅读材料。</li>
+          <li>点“导出全部数据（JSON）”。文件会自动带上时间戳版本号，不用手动改。</li>
+          <li>把下载的文件改名为 <code>data.json</code>。</li>
+          <li>打开你的 GitHub 仓库，用这份文件<strong>替换</strong>仓库根目录的 <code>data.json</code>（和 <code>index.html</code> 同级）。</li>
+          <li>提交（Commit）。等 GitHub Pages 重新部署，通常 1–2 分钟。</li>
+          <li>别人刷新网页，就会自动看到你更新的试卷和阅读材料。</li>
+        </ol>
+        <div class="tip-note">
+          没做“替换 data.json + 提交 GitHub”这一步，别人就看不到你的修改。<br>
+          首次部署时，仓库里<strong>必须</strong>有 <code>data.json</code>，否则网页会回退到内置的测试题。
+        </div>
+        <ul style="margin-top:16px;">
+          <li><strong>备份</strong>：“导出全部数据”同时也是备份。换浏览器或清缓存前记得导出。</li>
+          <li><strong>重置</strong>：“重置为默认数据”会清掉当前浏览器所有修改，慎用。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   默认题库数据（仓库里没有 data.json 时使用）
+   ============================================================ */
+const DEFAULT_DATA = {
+  version: 1,
+  subjects: [
+    {
+      id: 'subj-chinese',
+      name: '语文',
+      papers: [
+        {
+          id: 'paper-chinese-1',
+          title: '语文基础测验（一）',
+          timeLimit: 15,
+          questions: [
+            {
+              id: 'q-c1-1', type: 'single',
+              stem: '“床前明月光”的下一句是？',
+              options: [
+                { label: 'A', text: '疑是地上霜' },
+                { label: 'B', text: '低头思故乡' },
+                { label: 'C', text: '举头望明月' },
+                { label: 'D', text: '春眠不觉晓' }
+              ],
+              answer: 'A'
+            },
+            {
+              id: 'q-c1-2', type: 'single',
+              stem: '下列哪部作品是鲁迅的小说集？',
+              options: [
+                { label: 'A', text: '《朝花夕拾》' },
+                { label: 'B', text: '《呐喊》' },
+                { label: 'C', text: '《背影》' },
+                { label: 'D', text: '《荷塘月色》' }
+              ],
+              answer: 'B'
+            },
+            {
+              id: 'q-c1-3', type: 'multiple',
+              stem: '下列属于“唐宋八大家”的有？（多选）',
+              options: [
+                { label: 'A', text: '韩愈' },
+                { label: 'B', text: '柳宗元' },
+                { label: 'C', text: '李白' },
+                { label: 'D', text: '苏轼' }
+              ],
+              answer: ['A', 'B', 'D']
+            },
+            {
+              id: 'q-c1-4', type: 'judge',
+              stem: '“但愿人长久，千里共婵娟”出自苏轼的《水调歌头》。',
+              answer: '对'
+            },
+            {
+              id: 'q-c1-5', type: 'judge',
+              stem: '“四书五经”中的“四书”包括《诗经》《尚书》《礼记》《周易》。',
+              answer: '错'
+            }
+          ]
+        }
+      ],
+      readings: [
+        {
+          id: 'reading-chinese-1',
+          title: '唐宋八大家简介',
+          content: '# 唐宋八大家\n\n唐宋八大家是唐宋时期八大散文代表作家的合称，即唐代的**韩愈、柳宗元**和宋代的**欧阳修、苏洵、苏轼、苏辙、王安石、曾巩**。\n\n## 唐代\n- 韩愈：倡导古文运动，代表作《师说》\n- 柳宗元：代表作《小石潭记》\n\n## 宋代\n- 欧阳修：北宋文坛领袖\n- 三苏：苏洵、苏轼、苏辙\n- 王安石：政治家、文学家\n- 曾巩：散文家'
+        }
+      ]
+    },
+    {
+      id: 'subj-math',
+      name: '数学',
+      papers: [
+        {
+          id: 'paper-math-1',
+          title: '数学基础测验（一）',
+          timeLimit: 10,
+          questions: [
+            {
+              id: 'q-m1-1', type: 'single',
+              stem: '2 的 10 次方等于多少？',
+              options: [
+                { label: 'A', text: '512' },
+                { label: 'B', text: '1024' },
+                { label: 'C', text: '2048' },
+                { label: 'D', text: '256' }
+              ],
+              answer: 'B'
+            },
+            {
+              id: 'q-m1-2', type: 'single',
+              stem: '一个三角形的内角和是多少度？',
+              options: [
+                { label: 'A', text: '90°' },
+                { label: 'B', text: '180°' },
+                { label: 'C', text: '270°' },
+                { label: 'D', text: '360°' }
+              ],
+              answer: 'B'
+            },
+            {
+              id: 'q-m1-3', type: 'multiple',
+              stem: '下列哪些数是质数？（多选）',
+              options: [
+                { label: 'A', text: '2' },
+                { label: 'B', text: '4' },
+                { label: 'C', text: '7' },
+                { label: 'D', text: '9' }
+              ],
+              answer: ['A', 'C']
+            },
+            {
+              id: 'q-m1-4', type: 'judge',
+              stem: '0 是自然数。',
+              answer: '对'
+            }
+          ]
+        },
+        {
+          id: 'paper-math-2',
+          title: '数学进阶测验（二）',
+          timeLimit: 20,
+          questions: [
+            {
+              id: 'q-m2-1', type: 'single',
+              stem: '若 x + 3 = 7，则 x 等于？',
+              options: [
+                { label: 'A', text: '3' },
+                { label: 'B', text: '4' },
+                { label: 'C', text: '5' },
+                { label: 'D', text: '10' }
+              ],
+              answer: 'B'
+            },
+            {
+              id: 'q-m2-2', type: 'multiple',
+              stem: '下列哪些图形是轴对称图形？（多选）',
+              options: [
+                { label: 'A', text: '正方形' },
+                { label: 'B', text: '圆' },
+                { label: 'C', text: '平行四边形' },
+                { label: 'D', text: '等边三角形' }
+              ],
+              answer: ['A', 'B', 'D']
+            },
+            {
+              id: 'q-m2-3', type: 'judge',
+              stem: '所有的偶数都是合数。',
+              answer: '错'
+            }
+          ]
+        }
+      ],
+      readings: []
+    },
+    {
+      id: 'subj-english',
+      name: '英语',
+      papers: [
+        {
+          id: 'paper-eng-1',
+          title: 'English Quiz 1',
+          timeLimit: 10,
+          questions: [
+            {
+              id: 'q-e1-1', type: 'single',
+              stem: 'Choose the correct answer: I ___ a student.',
+              options: [
+                { label: 'A', text: 'am' },
+                { label: 'B', text: 'is' },
+                { label: 'C', text: 'are' },
+                { label: 'D', text: 'be' }
+              ],
+              answer: 'A'
+            },
+            {
+              id: 'q-e1-2', type: 'single',
+              stem: 'What is the past tense of "go"?',
+              options: [
+                { label: 'A', text: 'goed' },
+                { label: 'B', text: 'went' },
+                { label: 'C', text: 'gone' },
+                { label: 'D', text: 'going' }
+              ],
+              answer: 'B'
+            },
+            {
+              id: 'q-e1-3', type: 'judge',
+              stem: '"The" is an article in English.',
+              answer: '对'
+            }
+          ]
+        }
+      ],
+      readings: [
+        {
+          id: 'reading-english-1',
+          title: '英语时态速记',
+          content: '# 常见英语时态\n\n## 一般现在时\n- 结构：主语 + 动词原形（第三人称单数加 s）\n- 用法：表示习惯性动作、客观事实\n- 例句：**I go to school every day.**\n\n## 一般过去时\n- 结构：主语 + 动词过去式\n- 用法：表示过去发生的动作\n- 例句：**He went to Beijing last year.**\n\n## 现在完成时\n- 结构：主语 + have/has + 过去分词\n- 用法：表示过去发生但对现在有影响的动作'
+        }
+      ]
+    }
+  ]
+};
+
+/* ============================================================
+   全局状态与工具
+   ============================================================ */
+const STORAGE_KEY = 'quiz_app_data_v1';
+const PROGRESS_KEY_PREFIX = 'quiz_progress_v2_';
+const ADMIN_LOGIN_KEY = 'quiz_admin_logged_in_v1';
+const ADMIN_PASSWORD = 'admin123';
+
+const appState = {
+  data: null,
+  isAdmin: false,
+  currentView: 'welcome',
+  currentPaperId: null,
+  currentReadingId: null,
+  paperSession: null,
+  editingPaper: null,
+  editingPaperSubjectId: null,
+  editingPaperMode: 'new',
+  editingReading: null,
+  editingReadingSubjectId: null,
+  editingReadingMode: 'new',
+  importSubjectId: null,
+  collapsedSubjects: new Set()
+};
+
+let timerInterval = null;
+
+function generateId() {
+  return 'id_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+}
+
+function escapeHtml(s) {
+  if (s === undefined || s === null) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+function escapeAttr(s) { return escapeHtml(s); }
+
+function typeLabel(type) {
+  return type === 'single' ? '单选' : type === 'multiple' ? '多选' : '判断';
+}
+
+/* ============================================================
+   简单富文本渲染（支持 # 标题、**加粗**、- 列表、空行分段）
+   ============================================================ */
+function inlineFormat(text) {
+  let s = escapeHtml(text);
+  s = s.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return s;
+}
+
+function renderRichText(text) {
+  if (!text || !String(text).trim()) {
+    return '<p class="empty-hint">（暂无内容）</p>';
+  }
+  const lines = String(text).split('\n');
+  const html = [];
+  let inList = false;
+  const closeList = () => { if (inList) { html.push('</ul>'); inList = false; } };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) { closeList(); continue; }
+
+    const h = trimmed.match(/^(#{1,3})\s+(.*)$/);
+    if (h) {
+      closeList();
+      const level = h[1].length + 2;
+      html.push(`<h${level}>${inlineFormat(h[2])}</h${level}>`);
+      continue;
+    }
+
+    if (/^[-*]\s+/.test(trimmed)) {
+      if (!inList) { html.push('<ul>'); inList = true; }
+      html.push(`<li>${inlineFormat(trimmed.replace(/^[-*]\s+/, ''))}</li>`);
+      continue;
+    }
+
+    closeList();
+    html.push(`<p>${inlineFormat(trimmed)}</p>`);
+  }
+  closeList();
+  return html.join('');
+}
+
+/* ============================================================
+   数据持久化
+   ============================================================ */
+function saveData() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.data));
+}
+
+function loadProgress(paperId) {
+  const raw = localStorage.getItem(PROGRESS_KEY_PREFIX + paperId);
+  if (raw) {
+    try { return JSON.parse(raw); } catch (e) {}
+  }
+  return null;
+}
+function saveProgress(paperId, progress) {
+  localStorage.setItem(PROGRESS_KEY_PREFIX + paperId, JSON.stringify(progress));
+}
+function clearProgress(paperId) {
+  localStorage.removeItem(PROGRESS_KEY_PREFIX + paperId);
+}
+
+/* ============================================================
+   查找 / 判分
+   ============================================================ */
+function findPaper(paperId) {
+  for (const subject of appState.data.subjects) {
+    const paper = subject.papers.find(p => p.id === paperId);
+    if (paper) return { paper, subject };
+  }
+  return null;
+}
+
+function findReading(readingId) {
+  for (const subject of appState.data.subjects) {
+    const readings = subject.readings || [];
+    const reading = readings.find(r => r.id === readingId);
+    if (reading) return { reading, subject };
+  }
+  return null;
+}
+
+function checkAnswer(question, userAnswer) {
+  if (userAnswer === undefined || userAnswer === null) return false;
+  if (question.type === 'multiple') {
+    if (!Array.isArray(userAnswer)) return false;
+    const a = [...question.answer].sort();
+    const u = [...userAnswer].sort();
+    return a.length === u.length && a.every((v, i) => v === u[i]);
+  }
+  return userAnswer === question.answer;
+}
+
+function isAnswered(question, userAnswer) {
+  if (question.type === 'multiple') {
+    return Array.isArray(userAnswer) && userAnswer.length > 0;
+  }
+  return userAnswer !== undefined && userAnswer !== null;
+}
+
+function formatTime(seconds) {
+  seconds = Math.max(0, Math.ceil(seconds));
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+/* ============================================================
+   计时（累计模型）
+   ============================================================ */
+function getRemainingSeconds() {
+  const s = appState.paperSession;
+  if (!s) return 0;
+  const total = s.paper.timeLimit * 60;
+  const elapsed = s.elapsedBase + (s.segmentStart ? (Date.now() - s.segmentStart) / 1000 : 0);
+  return Math.max(0, total - elapsed);
+}
+
+function startTimerLoop() {
+  stopTimerLoop();
+  tickTimer();
+  timerInterval = setInterval(tickTimer, 250);
+}
+
+function stopTimerLoop() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function tickTimer() {
+  const s = appState.paperSession;
+  if (!s || s.progress.submitted) { stopTimerLoop(); return; }
+  if (!s.segmentStart) return;
+  const remaining = getRemainingSeconds();
+  updateTimerDisplay(remaining);
+  if (remaining <= 0) {
+    stopTimerLoop();
+    submitPaper();
+  }
+}
+
+function updateTimerDisplay(remaining) {
+  const el = document.getElementById('timerDisplay');
+  if (!el) return;
+  if (remaining === undefined) remaining = getRemainingSeconds();
+  el.textContent = formatTime(remaining);
+  el.classList.toggle('warning', remaining <= 60);
+  const hint = document.getElementById('timerHint');
+  if (hint) {
+    const s = appState.paperSession;
+    hint.textContent = (s && !s.segmentStart && s.elapsedBase > 0 && !s.progress.submitted)
+      ? '（已暂停，点击选项继续）' : '';
+  }
+}
+
+function persistSession() {
+  const s = appState.paperSession;
+  if (!s) return;
+  saveProgress(s.paper.id, {
+    answers: s.progress.answers,
+    currentIndex: s.progress.currentIndex,
+    submitted: s.progress.submitted,
+    elapsedBase: s.elapsedBase
+  });
+}
+
+function ensureTimerStarted() {
+  const s = appState.paperSession;
+  if (!s || s.progress.submitted) return;
+  if (s.segmentStart) return;
+  s.segmentStart = Date.now();
+  startTimerLoop();
+}
+
+function pauseTimerSegment() {
+  const s = appState.paperSession;
+  if (!s) return;
+  if (s.segmentStart) {
+    s.elapsedBase += (Date.now() - s.segmentStart) / 1000;
+    s.segmentStart = null;
+  }
+  stopTimerLoop();
+  persistSession();
+  updateTimerDisplay();
+}
+
+/* ============================================================
+   渲染入口
+   ============================================================ */
+function render() {
+  if (appState.paperSession && appState.currentView !== 'paper' && appState.paperSession.segmentStart) {
+    pauseTimerSegment();
+  }
+  if (appState.paperSession) persistSession();
+
+  if (appState.currentView === 'welcome') {
+    renderWelcome();
+  } else if (appState.currentView === 'paper') {
+    renderPaper();
+    if (appState.paperSession && appState.paperSession.segmentStart && !appState.paperSession.progress.submitted) {
+      startTimerLoop();
+    }
+  } else if (appState.currentView === 'admin') {
+    renderAdmin();
+  } else if (appState.currentView === 'editPaper') {
+    renderEditor();
+  } else if (appState.currentView === 'importPaper') {
+    renderImport();
+  } else if (appState.currentView === 'reading') {
+    renderReading();
+  } else if (appState.currentView === 'editReading') {
+    renderReadingEditor();
+  }
+
+  renderSidebar();
+  updateAdminUI();
+}
+
+function renderWelcome() {
+  document.getElementById('content').innerHTML = `
+    <div class="welcome-view">
+      <h2>欢迎使用刷题练习系统</h2>
+      <p>从左侧选择一套试卷开始做题，或点 📖 阅读材料查看知识点</p>
+      <p style="font-size:14px;">点击右上角“💡 提示”可以查看使用说明和发布步骤。</p>
+    </div>`;
+}
+
+/* ============================================================
+   侧边栏
+   ============================================================ */
+function renderSidebar() {
+  const sidebar = document.getElementById('sidebar');
+  let html = '<div class="sidebar-title">内容</div>';
+
+  if (appState.isAdmin) {
+    html += `<div class="admin-panel-link ${appState.currentView === 'admin' ? 'active' : ''}" id="sidebarAdminLink">⚙️ 管理面板</div>`;
+  }
+
+  appState.data.subjects.forEach(subject => {
+    const isCollapsed = appState.collapsedSubjects.has(subject.id);
+    const readings = subject.readings || [];
+    html += `
+      <div class="subject-group ${isCollapsed ? 'collapsed' : ''}" data-id="${subject.id}">
+        <div class="subject-header">
+          <span class="subject-toggle">▼</span>
+          <span class="subject-name">${escapeHtml(subject.name)}</span>
+          <span class="paper-count">${subject.papers.length + readings.length}</span>
+        </div>
+        <div class="paper-list">
+          ${subject.papers.length === 0 && readings.length === 0
+            ? '<div class="empty-hint" style="padding:6px 8px;">暂无内容</div>'
+            : ''}
+          ${subject.papers.length > 0 ? '<div class="group-label">试卷</div>' : ''}
+          ${subject.papers.map(p => `
+            <div class="paper-item ${appState.currentPaperId === p.id ? 'active' : ''}"
+                 data-paper-id="${p.id}">
+              <span class="paper-icon">📝</span>
+              <span class="paper-title">${escapeHtml(p.title)}</span>
+              <span class="paper-time">${p.timeLimit}分</span>
+            </div>
+          `).join('')}
+          ${readings.length > 0 ? '<div class="group-label">阅读材料</div>' : ''}
+          ${readings.map(r => `
+            <div class="reading-item ${appState.currentReadingId === r.id ? 'active' : ''}"
+                 data-reading-id="${r.id}">
+              <span class="reading-icon">📖</span>
+              <span class="paper-title">${escapeHtml(r.title)}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>`;
+  });
+
+  sidebar.innerHTML = html;
+
+  const adminLink = document.getElementById('sidebarAdminLink');
+  if (adminLink) {
+    adminLink.addEventListener('click', () => {
+      if (appState.editingPaper) {
+        if (!confirm('正在编辑试卷，离开将丢失未保存的修改，确定吗？')) return;
+        appState.editingPaper = null;
+      }
+      if (appState.editingReading) {
+        if (!confirm('正在编辑阅读材料，离开将丢失未保存的修改，确定吗？')) return;
+        appState.editingReading = null;
+      }
+      if (appState.importSubjectId) {
+        if (!confirm('正在导入试卷，离开将丢失已粘贴的内容，确定吗？')) return;
+        appState.importSubjectId = null;
+      }
+      appState.currentView = 'admin';
+      closeMobileSidebar();
+      render();
+    });
+  }
+
+  sidebar.querySelectorAll('.subject-header').forEach(h => {
+    h.addEventListener('click', () => {
+      const id = h.parentElement.dataset.id;
+      if (appState.collapsedSubjects.has(id)) appState.collapsedSubjects.delete(id);
+      else appState.collapsedSubjects.add(id);
+      renderSidebar();
+    });
+  });
+
+  sidebar.querySelectorAll('.paper-item').forEach(item => {
+    item.addEventListener('click', () => {
+      if (startPaper(item.dataset.paperId)) {
+        closeMobileSidebar();
+      }
+    });
+  });
+
+  sidebar.querySelectorAll('.reading-item').forEach(item => {
+    item.addEventListener('click', () => {
+      if (openReading(item.dataset.readingId)) {
+        closeMobileSidebar();
+      }
+    });
+  });
+}
+
+function closeMobileSidebar() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+}
+
+/* ============================================================
+   开始 / 恢复试卷
+   ============================================================ */
+function startPaper(paperId) {
+  if (appState.editingPaper) {
+    if (!confirm('正在编辑试卷，切换将丢失未保存的修改，确定要切换吗？')) return false;
+    appState.editingPaper = null;
+  }
+  if (appState.editingReading) {
+    if (!confirm('正在编辑阅读材料，切换将丢失未保存的修改，确定要切换吗？')) return false;
+    appState.editingReading = null;
+  }
+  if (appState.importSubjectId) {
+    if (!confirm('正在导入试卷，切换将丢失已粘贴的内容，确定要切换吗？')) return false;
+    appState.importSubjectId = null;
+  }
+
+  if (appState.paperSession && appState.paperSession.paper.id !== paperId) {
+    pauseTimerSegment();
+  } else if (appState.paperSession && appState.paperSession.paper.id === paperId) {
+    persistSession();
+  }
+  stopTimerLoop();
+
+  const found = findPaper(paperId);
+  if (!found) return false;
+  const { paper, subject } = found;
+
+  const saved = loadProgress(paperId);
+  const progress = saved
+    ? {
+        answers: saved.answers || {},
+        currentIndex: saved.currentIndex || 0,
+        submitted: !!saved.submitted
+      }
+    : { answers: {}, currentIndex: 0, submitted: false };
+
+  let elapsedBase = saved ? (saved.elapsedBase || 0) : 0;
+
+  if (!progress.submitted && elapsedBase >= paper.timeLimit * 60) {
+    elapsedBase = paper.timeLimit * 60;
+    progress.submitted = true;
+  }
+
+  appState.paperSession = { paper, subject, progress, elapsedBase, segmentStart: null };
+  appState.currentPaperId = paperId;
+  appState.currentReadingId = null;
+  appState.currentView = 'paper';
+  persistSession();
+  render();
+  return true;
+}
+
+function openReading(readingId) {
+  if (appState.editingPaper) {
+    if (!confirm('正在编辑试卷，切换将丢失未保存的修改，确定要切换吗？')) return false;
+    appState.editingPaper = null;
+  }
+  if (appState.editingReading) {
+    if (!confirm('正在编辑阅读材料，切换将丢失未保存的修改，确定要切换吗？')) return false;
+    appState.editingReading = null;
+  }
+  if (appState.importSubjectId) {
+    if (!confirm('正在导入试卷，切换将丢失已粘贴的内容，确定要切换吗？')) return false;
+    appState.importSubjectId = null;
+  }
+
+  if (appState.paperSession) pauseTimerSegment();
+  stopTimerLoop();
+
+  const found = findReading(readingId);
+  if (!found) return false;
+
+  appState.currentReadingId = readingId;
+  appState.currentPaperId = null;
+  appState.currentView = 'reading';
+  render();
+  return true;
+}
+
+/* ============================================================
+   答题视图
+   ============================================================ */
+function renderPaper() {
+  const session = appState.paperSession;
+  if (!session) return;
+  const { paper, subject, progress } = session;
+  const q = paper.questions[progress.currentIndex];
+
+  if (!q) {
+    document.getElementById('content').innerHTML = '<p>这份试卷还没有题目。</p>';
+    return;
+  }
+
+  const total = paper.questions.length;
+  const correctCount = paper.questions.filter(qq =>
+    checkAnswer(qq, progress.answers[qq.id])
+  ).length;
+
+  let timerHtml;
+  if (progress.submitted) {
+    timerHtml = `<span class="result-summary">得分 ${correctCount}/${total}</span>`;
+  } else {
+    const remaining = getRemainingSeconds();
+    const pauseHint = (!session.segmentStart && session.elapsedBase > 0) ? '（已暂停，点击选项继续）' : '';
+    timerHtml = `
+      <span class="timer ${remaining <= 60 ? 'warning' : ''}" id="timerDisplay">${formatTime(remaining)}</span>
+      <span class="timer-hint" id="timerHint">${pauseHint}</span>`;
+  }
+
+  const adminBackBtn = appState.isAdmin
+    ? `<button class="btn btn-sm" id="backToAdminBtn">⚙️ 返回管理面板</button>`
+    : '';
+
+  let html = `
+    <div class="paper-header">
+      <div class="paper-title-row">
+        <h2>${escapeHtml(paper.title)}</h2>
+        <span class="paper-subject-tag">${escapeHtml(subject.name)}</span>
+        ${adminBackBtn}
+      </div>
+      <div class="paper-meta">
+        <span>第 ${progress.currentIndex + 1} 题 / 共 ${total} 题</span>
+        ${timerHtml}
+      </div>
+    </div>
+
+    <div class="question-card">
+      <div class="question-stem">
+        <span class="question-type-tag ${q.type}">${typeLabel(q.type)}</span>
+        <span>${escapeHtml(q.stem)}</span>
+      </div>
+      <div class="options">
+        ${renderOptionsHtml(q, progress.answers[q.id], progress.submitted)}
+      </div>
+      ${progress.submitted ? renderFeedbackHtml(q, progress.answers[q.id]) : ''}
+    </div>
+
+    <div class="nav-bar">
+      <button class="btn" id="prevBtn" ${progress.currentIndex === 0 ? 'disabled' : ''}>上一题</button>
+      <button class="btn" id="nextBtn" ${progress.currentIndex === total - 1 ? 'disabled' : ''}>下一题</button>
+      ${progress.submitted
+        ? `<button class="btn" id="retryBtn">重做</button>`
+        : `<button class="btn btn-primary" id="submitBtn">交卷</button>`
+      }
+    </div>
+
+    <div class="question-grid-panel">
+      <div class="grid-title">题号导航（点击跳转）</div>
+      <div class="question-grid">
+        ${paper.questions.map((qq, i) => {
+          const ua = progress.answers[qq.id];
+          let cls = 'grid-cell';
+          if (i === progress.currentIndex) cls += ' current';
+          if (isAnswered(qq, ua)) cls += ' answered';
+          if (progress.submitted) {
+            cls += checkAnswer(qq, ua) ? ' correct' : ' wrong';
+          }
+          return `<button class="${cls}" data-index="${i}">${i + 1}</button>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('content').innerHTML = html;
+  bindPaperEvents();
+}
+
+function renderOptionsHtml(q, userAnswer, submitted) {
+  if (q.type === 'judge') {
+    return ['对', '错'].map(v => {
+      const selected = userAnswer === v;
+      let cls = 'option judge-option';
+      if (selected) cls += ' selected';
+      if (submitted) {
+        if (v === q.answer) cls += ' correct';
+        if (selected && v !== q.answer) cls += ' wrong';
+      }
+      return `
+        <button class="${cls}" data-value="${v}" ${submitted ? 'disabled' : ''}>
+          <span class="judge-icon">${v === '对' ? '✓' : '✗'}</span>
+          <span>${v === '对' ? '正确' : '错误'}</span>
+        </button>`;
+    }).join('');
+  }
+
+  return q.options.map(opt => {
+    let selected;
+    if (q.type === 'multiple') {
+      selected = Array.isArray(userAnswer) && userAnswer.includes(opt.label);
+    } else {
+      selected = userAnswer === opt.label;
+    }
+    let cls = 'option';
+    if (selected) cls += ' selected';
+    if (submitted) {
+      const isCorrectOpt = q.type === 'multiple'
+        ? q.answer.includes(opt.label)
+        : q.answer === opt.label;
+      if (isCorrectOpt) cls += ' correct';
+      if (selected && !isCorrectOpt) cls += ' wrong';
+    }
+    return `
+      <button class="${cls}" data-value="${opt.label}" ${submitted ? 'disabled' : ''}>
+        <span class="option-label">${escapeHtml(opt.label)}</span>
+        <span>${escapeHtml(opt.text)}</span>
+      </button>`;
+  }).join('');
+}
+
+function renderFeedbackHtml(q, userAnswer) {
+  const isCorrect = checkAnswer(q, userAnswer);
+  const correctText = q.type === 'multiple' ? q.answer.join('、') : String(q.answer);
+  let userText;
+  if (!isAnswered(q, userAnswer)) {
+    userText = '未作答';
+  } else if (q.type === 'multiple') {
+    userText = [...userAnswer].join('、');
+  } else {
+    userText = String(userAnswer);
+  }
+  return `
+    <div class="feedback ${isCorrect ? 'correct' : 'wrong'}">
+      <div class="feedback-icon">${isCorrect ? '✓' : '✗'}</div>
+      <div class="feedback-content">
+        <div class="feedback-line"><strong>你的答案：</strong>${escapeHtml(userText)}</div>
+        <div class="feedback-line"><strong>正确答案：</strong>${escapeHtml(correctText)}</div>
+      </div>
+    </div>`;
+}
+
+function bindPaperEvents() {
+  const session = appState.paperSession;
+  const { paper, progress } = session;
+  const q = paper.questions[progress.currentIndex];
+
+  const backBtn = document.getElementById('backToAdminBtn');
+  if (backBtn) {
+    backBtn.addEventListener('click', () => {
+      appState.currentView = 'admin';
+      render();
+    });
+  }
+
+  if (!progress.submitted) {
+    document.querySelectorAll('.option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.value;
+        if (q.type === 'multiple') {
+          let arr = Array.isArray(progress.answers[q.id]) ? [...progress.answers[q.id]] : [];
+          if (arr.includes(val)) arr = arr.filter(v => v !== val);
+          else arr.push(val);
+          progress.answers[q.id] = arr;
+        } else {
+          progress.answers[q.id] = val;
+        }
+        ensureTimerStarted();
+        persistSession();
+        render();
+      });
+    });
+  }
+
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  if (prevBtn) prevBtn.addEventListener('click', () => {
+    if (progress.currentIndex > 0) {
+      progress.currentIndex--;
+      persistSession();
+      render();
+    }
+  });
+  if (nextBtn) nextBtn.addEventListener('click', () => {
+    if (progress.currentIndex < paper.questions.length - 1) {
+      progress.currentIndex++;
+      persistSession();
+      render();
+    }
+  });
+
+  document.querySelectorAll('.grid-cell').forEach(cell => {
+    cell.addEventListener('click', () => {
+      progress.currentIndex = parseInt(cell.dataset.index);
+      persistSession();
+      render();
+    });
+  });
+
+  const submitBtn = document.getElementById('submitBtn');
+  if (submitBtn) submitBtn.addEventListener('click', () => {
+    const unanswered = paper.questions.filter(qq =>
+      !isAnswered(qq, progress.answers[qq.id])
+    ).length;
+    const msg = unanswered > 0
+      ? `还有 ${unanswered} 道题未作答，确定交卷吗？`
+      : '确定要交卷吗？';
+    if (confirm(msg)) submitPaper();
+  });
+
+  const retryBtn = document.getElementById('retryBtn');
+  if (retryBtn) retryBtn.addEventListener('click', () => {
+    if (!confirm('确定重做这份试卷吗？之前的作答记录会清空。')) return;
+    stopTimerLoop();
+    appState.paperSession = null;
+    clearProgress(paper.id);
+    startPaper(paper.id);
+  });
+}
+
+function submitPaper() {
+  const session = appState.paperSession;
+  if (!session || session.progress.submitted) return;
+  if (session.segmentStart) {
+    session.elapsedBase += (Date.now() - session.segmentStart) / 1000;
+    session.segmentStart = null;
+  }
+  session.progress.submitted = true;
+  stopTimerLoop();
+  persistSession();
+  render();
+}
+
+/* ============================================================
+   阅读视图
+   ============================================================ */
+function renderReading() {
+  const found = findReading(appState.currentReadingId);
+  if (!found) {
+    appState.currentView = 'welcome';
+    render();
+    return;
+  }
+  const { reading, subject } = found;
+  const adminBackBtn = appState.isAdmin
+    ? `<button class="btn btn-sm" id="backToAdminBtn">⚙️ 返回管理面板</button>`
+    : '';
+  document.getElementById('content').innerHTML = `
+    <div class="reading-view">
+      <div class="reading-header">
+        <h2>${escapeHtml(reading.title)}</h2>
+        <span class="paper-subject-tag">${escapeHtml(subject.name)}</span>
+        ${adminBackBtn}
+      </div>
+      <div class="reading-content">${renderRichText(reading.content)}</div>
+    </div>
+  `;
+  const backBtn = document.getElementById('backToAdminBtn');
+  if (backBtn) {
+    backBtn.addEventListener('click', () => {
+      appState.currentView = 'admin';
+      render();
+    });
+  }
+}
+
+/* ============================================================
+   管理员 UI
+   ============================================================ */
+function updateAdminUI() {
+  const badge = document.getElementById('adminBadge');
+  const btn = document.getElementById('adminToggleBtn');
+  if (appState.isAdmin) {
+    badge.style.display = 'inline-block';
+    btn.textContent = '退出管理员';
+  } else {
+    badge.style.display = 'none';
+    btn.textContent = '管理员登录';
+  }
+}
+
+/* ============================================================
+   管理员面板
+   ============================================================ */
+function renderAdmin() {
+  const data = appState.data;
+
+  let html = `
+    <div class="admin-view">
+      <div class="admin-header">
+        <h2>管理员面板</h2>
+        <p class="admin-hint">可以导入试卷、添加阅读材料、增删科目。改完后记得导出并替换仓库里的 data.json，别人才能看到。</p>
+      </div>
+
+      <div class="admin-section">
+        <div class="section-header">
+          <h3>科目与内容</h3>
+          <button class="btn btn-primary" id="addSubjectBtn">+ 添加科目</button>
+        </div>
+
+        <div class="admin-tree">
+          ${data.subjects.length === 0
+            ? '<p class="empty-hint">暂无科目，点击上方按钮添加。</p>'
+            : data.subjects.map(subject => {
+              const readings = subject.readings || [];
+              return `
+              <div class="admin-subject" data-subject-id="${subject.id}">
+                <div class="admin-subject-header">
+                  <span class="subject-name">📁 ${escapeHtml(subject.name)}</span>
+                  <div class="admin-subject-actions">
+                    <button class="btn btn-sm btn-primary" data-action="import-paper" data-subject-id="${subject.id}">+ 导入试卷</button>
+                    <button class="btn btn-sm" data-action="add-paper" data-subject-id="${subject.id}">+ 手动输入</button>
+                    <button class="btn btn-sm" data-action="add-reading" data-subject-id="${subject.id}">+ 阅读材料</button>
+                    <button class="btn btn-sm" data-action="rename-subject" data-subject-id="${subject.id}">重命名</button>
+                    <button class="btn btn-sm btn-danger" data-action="delete-subject" data-subject-id="${subject.id}">删除科目</button>
+                  </div>
+                </div>
+                <div class="admin-paper-list">
+                  ${subject.papers.length === 0
+                    ? '<div class="empty-hint">暂无试卷</div>'
+                    : subject.papers.map((paper, pi) => `
+                      <div class="admin-paper-row" data-paper-id="${paper.id}" data-subject-id="${subject.id}">
+                        <div class="paper-info">
+                          <span class="paper-title">📝 ${escapeHtml(paper.title)}</span>
+                          <span class="paper-meta-small">${paper.questions.length} 题 · ${paper.timeLimit} 分钟</span>
+                        </div>
+                        <div class="paper-actions">
+                          <button class="btn btn-sm" data-action="move-up" data-subject-id="${subject.id}" data-paper-id="${paper.id}" ${pi === 0 ? 'disabled' : ''}>↑</button>
+                          <button class="btn btn-sm" data-action="move-down" data-subject-id="${subject.id}" data-paper-id="${paper.id}" ${pi === subject.papers.length - 1 ? 'disabled' : ''}>↓</button>
+                          <button class="btn btn-sm" data-action="export-paper" data-subject-id="${subject.id}" data-paper-id="${paper.id}">导出</button>
+                          <button class="btn btn-sm" data-action="edit-paper" data-subject-id="${subject.id}" data-paper-id="${paper.id}">编辑</button>
+                          <button class="btn btn-sm btn-danger" data-action="delete-paper" data-subject-id="${subject.id}" data-paper-id="${paper.id}">删除</button>
+                        </div>
+                      </div>
+                    `).join('')
+                  }
+                  <div class="admin-subsection">
+                    <div class="admin-subsection-title">阅读材料</div>
+                    ${readings.length === 0
+                      ? '<div class="empty-hint">暂无阅读材料</div>'
+                      : readings.map(r => `
+                        <div class="admin-reading-row" data-reading-id="${r.id}">
+                          <span class="paper-title">📖 ${escapeHtml(r.title)}</span>
+                          <div class="paper-actions">
+                            <button class="btn btn-sm" data-action="edit-reading" data-subject-id="${subject.id}" data-reading-id="${r.id}">编辑</button>
+                            <button class="btn btn-sm btn-danger" data-action="delete-reading" data-subject-id="${subject.id}" data-reading-id="${r.id}">删除</button>
+                          </div>
+                        </div>
+                      `).join('')
+                    }
+                  </div>
+                </div>
+              </div>
+              `;
+            }).join('')
+          }
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <div class="section-header">
+          <h3>数据管理</h3>
+        </div>
+        <div class="data-actions">
+          <button class="btn btn-primary" id="exportBtn">导出全部数据（JSON）</button>
+          <button class="btn" id="importAllBtn">导入全部数据（覆盖）</button>
+          <button class="btn btn-danger" id="resetBtn">重置为默认数据</button>
+          <input type="file" id="importAllFile" accept=".json,application/json" style="display:none;">
+        </div>
+        <p class="hint-text">导出后，用得到的文件替换 GitHub 仓库根目录的 <code>data.json</code> 并提交，别人才能看到更新。导出时自动带时间戳版本号。</p>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('content').innerHTML = html;
+  bindAdminEvents();
+}
+
+function bindAdminEvents() {
+  document.getElementById('addSubjectBtn').addEventListener('click', () => {
+    const name = prompt('请输入新科目名称：');
+    if (!name || !name.trim()) return;
+    appState.data.subjects.push({
+      id: generateId(),
+      name: name.trim(),
+      papers: [],
+      readings: []
+    });
+    saveData();
+    render();
+  });
+
+  document.querySelectorAll('[data-action="rename-subject"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const subject = appState.data.subjects.find(s => s.id === btn.dataset.subjectId);
+      if (!subject) return;
+      const name = prompt('修改科目名称：', subject.name);
+      if (name && name.trim()) {
+        subject.name = name.trim();
+        saveData();
+        render();
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-action="delete-subject"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const subject = appState.data.subjects.find(s => s.id === btn.dataset.subjectId);
+      if (!subject) return;
+      if (!confirm(`确定删除科目「${subject.name}」及其下所有试卷和阅读材料吗？`)) return;
+      appState.data.subjects = appState.data.subjects.filter(s => s.id !== subject.id);
+      saveData();
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-action="add-paper"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openPaperEditor(btn.dataset.subjectId, null);
+    });
+  });
+
+  document.querySelectorAll('[data-action="import-paper"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      appState.importSubjectId = btn.dataset.subjectId;
+      appState.currentView = 'importPaper';
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-action="edit-paper"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openPaperEditor(btn.dataset.subjectId, btn.dataset.paperId);
+    });
+  });
+
+  document.querySelectorAll('[data-action="export-paper"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const subject = appState.data.subjects.find(s => s.id === btn.dataset.subjectId);
+      if (!subject) return;
+      const paper = subject.papers.find(p => p.id === btn.dataset.paperId);
+      if (!paper) return;
+      const exportPaper = {
+        title: paper.title,
+        timeLimit: paper.timeLimit,
+        questions: paper.questions.map(q => {
+          const nq = {
+            type: q.type,
+            stem: q.stem,
+            answer: Array.isArray(q.answer) ? [...q.answer] : q.answer
+          };
+          if (q.type !== 'judge') {
+            nq.options = q.options.map(o => ({ label: o.label, text: o.text }));
+          }
+          return nq;
+        })
+      };
+      const str = JSON.stringify(exportPaper, null, 2);
+      const blob = new Blob([str], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = (paper.title || '试卷').replace(/[\\/:*?"<>|]/g, '_');
+      a.href = url;
+      a.download = safeName + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  });
+
+  document.querySelectorAll('[data-action="delete-paper"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const subject = appState.data.subjects.find(s => s.id === btn.dataset.subjectId);
+      if (!subject) return;
+      const paper = subject.papers.find(p => p.id === btn.dataset.paperId);
+      if (!paper) return;
+      if (!confirm(`确定删除试卷「${paper.title}」吗？`)) return;
+      subject.papers = subject.papers.filter(p => p.id !== paper.id);
+      saveData();
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-action="move-up"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const subject = appState.data.subjects.find(s => s.id === btn.dataset.subjectId);
+      if (!subject) return;
+      const idx = subject.papers.findIndex(p => p.id === btn.dataset.paperId);
+      if (idx <= 0) return;
+      [subject.papers[idx - 1], subject.papers[idx]] = [subject.papers[idx], subject.papers[idx - 1]];
+      saveData();
+      render();
+    });
+  });
+  document.querySelectorAll('[data-action="move-down"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const subject = appState.data.subjects.find(s => s.id === btn.dataset.subjectId);
+      if (!subject) return;
+      const idx = subject.papers.findIndex(p => p.id === btn.dataset.paperId);
+      if (idx < 0 || idx >= subject.papers.length - 1) return;
+      [subject.papers[idx + 1], subject.papers[idx]] = [subject.papers[idx], subject.papers[idx + 1]];
+      saveData();
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-action="add-reading"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openReadingEditor(btn.dataset.subjectId, null);
+    });
+  });
+
+  document.querySelectorAll('[data-action="edit-reading"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      openReadingEditor(btn.dataset.subjectId, btn.dataset.readingId);
+    });
+  });
+
+  document.querySelectorAll('[data-action="delete-reading"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const subject = appState.data.subjects.find(s => s.id === btn.dataset.subjectId);
+      if (!subject) return;
+      const readings = subject.readings || [];
+      const r = readings.find(x => x.id === btn.dataset.readingId);
+      if (!r) return;
+      if (!confirm(`确定删除阅读材料「${r.title}」吗？`)) return;
+      subject.readings = readings.filter(x => x.id !== r.id);
+      saveData();
+      render();
+    });
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    const exportData = JSON.parse(JSON.stringify(appState.data));
+    exportData.version = Date.now();
+    const str = JSON.stringify(exportData, null, 2);
+    const blob = new Blob([str], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `data.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('importAllBtn').addEventListener('click', () => {
+    document.getElementById('importAllFile').click();
+  });
+  document.getElementById('importAllFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        if (!data || !Array.isArray(data.subjects)) throw new Error('文件格式不正确');
+        if (!confirm('导入将覆盖当前所有数据，确定吗？')) return;
+        data.subjects.forEach(s => { if (!Array.isArray(s.readings)) s.readings = []; });
+        appState.data = data;
+        saveData();
+        appState.currentView = 'admin';
+        render();
+        alert('导入成功');
+      } catch (err) {
+        alert('导入失败：' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    if (!confirm('确定重置为默认数据吗？当前所有修改会丢失。')) return;
+    appState.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    saveData();
+    render();
+  });
+}
+
+/* ============================================================
+   试卷导入视图
+   ============================================================ */
+function renderImport() {
+  const subject = appState.data.subjects.find(s => s.id === appState.importSubjectId);
+  if (!subject) {
+    appState.currentView = 'admin';
+    render();
+    return;
+  }
+
+  document.getElementById('content').innerHTML = `
+    <div class="import-view">
+      <div class="editor-header">
+        <button class="btn btn-ghost" id="importBackBtn">← 返回</button>
+        <h2>导入试卷到「${escapeHtml(subject.name)}」</h2>
+      </div>
+
+      <div class="admin-section">
+        <div class="import-format-hint">
+  粘贴试卷 JSON，或点击“选择 JSON 文件”载入文件内容后检查再导入。<br>
+  <strong>支持两种写法：</strong><br>
+  单份试卷：<code>{ "title": "试卷名", "timeLimit": 15, "questions": [...] }</code><br>
+  多份试卷：<code>[ {试卷1}, {试卷2}, ... ]</code>（一次导入多张）<br>
+  题型：<code>single</code>（单选，答案如 "A"）、<code>multiple</code>（多选，答案如 ["A","C"]）、<code>judge</code>（判断，答案 "对" 或 "错"）。
+</div>
+
+        <div class="import-errors" id="importErrors"></div>
+
+        <div>
+          <button class="btn" id="importFileBtn">选择 JSON 文件</button>
+          <input type="file" id="importFileInput" accept=".json,application/json" style="display:none;">
+        </div>
+
+        <textarea id="importTextarea" class="import-textarea" placeholder='粘贴试卷 JSON，例如：
+{
+  "title": "语文基础测验（一）",
+  "timeLimit": 15,
+  "questions": [
+    {
+      "type": "single",
+      "stem": "题干",
+      "options": [{"label":"A","text":"选项A"},{"label":"B","text":"选项B"}],
+      "answer": "A"
+    }
+  ]
+}'></textarea>
+
+        <div class="editor-footer">
+          <button class="btn btn-primary" id="importConfirmBtn">导入</button>
+          <button class="btn btn-ghost" id="importCancelBtn">取消</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('importBackBtn').addEventListener('click', () => {
+    appState.currentView = 'admin';
+    appState.importSubjectId = null;
+    render();
+  });
+  document.getElementById('importCancelBtn').addEventListener('click', () => {
+    appState.currentView = 'admin';
+    appState.importSubjectId = null;
+    render();
+  });
+  document.getElementById('importFileBtn').addEventListener('click', () => {
+    document.getElementById('importFileInput').click();
+  });
+  document.getElementById('importFileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      document.getElementById('importTextarea').value = reader.result;
+      document.getElementById('importErrors').innerHTML = '';
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+  document.getElementById('importConfirmBtn').addEventListener('click', () => {
+    doImport();
+  });
+}
+
+function doImport() {
+  const subject = appState.data.subjects.find(s => s.id === appState.importSubjectId);
+  if (!subject) return;
+
+  const textarea = document.getElementById('importTextarea');
+  const errorsEl = document.getElementById('importErrors');
+  const text = textarea.value.trim();
+
+  if (!text) {
+    errorsEl.innerHTML = '请先粘贴 JSON 或选择文件。';
+    return;
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (e) {
+    errorsEl.innerHTML = `<strong>JSON 解析失败：</strong><ul><li>${escapeHtml(e.message)}</li></ul>`;
+    return;
+  }
+
+  const paperList = Array.isArray(parsed) ? parsed : [parsed];
+  const isBatch = Array.isArray(parsed);
+
+  if (paperList.length === 0) {
+    errorsEl.innerHTML = '没有可导入的试卷。';
+    return;
+  }
+
+  const allErrors = [];
+  paperList.forEach((p, idx) => {
+    const errs = validatePaperJson(p);
+    const prefix = isBatch ? `第 ${idx + 1} 份试卷：` : '';
+    errs.forEach(e => allErrors.push(prefix + e));
+  });
+
+  if (allErrors.length > 0) {
+    errorsEl.innerHTML = `<strong>校验未通过：</strong><ul>${allErrors.map(e => `<li>${escapeHtml(e)}</li>`).join('')}</ul>`;
+    return;
+  }
+
+  const createdTitles = [];
+  paperList.forEach(p => {
+    const paper = {
+      id: generateId(),
+      title: p.title.trim(),
+      timeLimit: p.timeLimit,
+      questions: p.questions.map(q => {
+        const nq = {
+          id: generateId(),
+          type: q.type,
+          stem: q.stem.trim(),
+          answer: Array.isArray(q.answer) ? [...q.answer] : q.answer
+        };
+        if (q.type !== 'judge') {
+          nq.options = q.options.map(o => ({ label: String(o.label), text: String(o.text) }));
+        }
+        return nq;
+      })
+    };
+    subject.papers.push(paper);
+    createdTitles.push(paper.title);
+  });
+
+  saveData();
+  appState.currentView = 'admin';
+  appState.importSubjectId = null;
+  render();
+
+  const msg = createdTitles.length === 1
+    ? `已导入试卷「${createdTitles[0]}」。记得导出并替换 data.json 才会发布给其他人。`
+    : `已导入 ${createdTitles.length} 份试卷：\n${createdTitles.join('\n')}\n\n记得导出并替换 data.json 才会发布给其他人。`;
+  alert(msg);
+}
+function validatePaperJson(obj) {
+  const errors = [];
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+    errors.push('根节点必须是一个 JSON 对象');
+    return errors;
+  }
+  if (typeof obj.title !== 'string' || !obj.title.trim()) {
+    errors.push('title 必须是非空字符串');
+  }
+  if (!Number.isInteger(obj.timeLimit) || obj.timeLimit < 1) {
+    errors.push('timeLimit 必须是正整数（分钟）');
+  }
+  if (!Array.isArray(obj.questions) || obj.questions.length === 0) {
+    errors.push('questions 必须是非空数组');
+    return errors;
+  }
+
+  obj.questions.forEach((q, i) => {
+    const p = `第 ${i + 1} 题：`;
+    if (!q || typeof q !== 'object') {
+      errors.push(p + '题目必须是对象');
+      return;
+    }
+    if (!['single', 'multiple', 'judge'].includes(q.type)) {
+      errors.push(p + 'type 必须是 single / multiple / judge');
+      return;
+    }
+    if (typeof q.stem !== 'string' || !q.stem.trim()) {
+      errors.push(p + 'stem 必须是非空字符串');
+    }
+
+    if (q.type === 'single' || q.type === 'multiple') {
+      if (!Array.isArray(q.options) || q.options.length < 2) {
+        errors.push(p + 'options 至少需要 2 个选项');
+        return;
+      }
+      const labels = [];
+      q.options.forEach((o, oi) => {
+        if (!o || typeof o !== 'object') {
+          errors.push(p + `第 ${oi + 1} 个选项必须是对象`);
+          return;
+        }
+        if (typeof o.label !== 'string' || !o.label) {
+          errors.push(p + `第 ${oi + 1} 个选项缺少 label`);
+        } else {
+          labels.push(o.label);
+        }
+        if (typeof o.text !== 'string') {
+          errors.push(p + `第 ${oi + 1} 个选项 text 必须是字符串`);
+        }
+      });
+      if (new Set(labels).size !== labels.length) {
+        errors.push(p + '选项 label 有重复');
+      }
+
+      if (q.type === 'single') {
+        if (typeof q.answer !== 'string' || !labels.includes(q.answer)) {
+          errors.push(p + '单选题 answer 必须是某个选项的 label');
+        }
+      } else {
+        if (!Array.isArray(q.answer) || q.answer.length === 0) {
+          errors.push(p + '多选题 answer 必须是非空数组');
+        } else {
+          if (q.answer.some(a => !labels.includes(a))) {
+            errors.push(p + '多选题 answer 含有不存在的选项 label');
+          }
+          if (new Set(q.answer).size !== q.answer.length) {
+            errors.push(p + '多选题 answer 有重复项');
+          }
+        }
+      }
+    } else if (q.type === 'judge') {
+      if (q.answer !== '对' && q.answer !== '错') {
+        errors.push(p + '判断题 answer 必须是 "对" 或 "错"');
+      }
+    }
+  });
+
+  return errors;
+}
+
+/* ============================================================
+   试卷编辑器（手动输入）
+   ============================================================ */
+function openPaperEditor(subjectId, paperId) {
+  const subject = appState.data.subjects.find(s => s.id === subjectId);
+  if (!subject) return;
+
+  let paper;
+  if (paperId) {
+    const existing = subject.papers.find(p => p.id === paperId);
+    if (!existing) return;
+    paper = JSON.parse(JSON.stringify(existing));
+    appState.editingPaperMode = 'edit';
+  } else {
+    paper = {
+      id: generateId(),
+      title: '新试卷',
+      timeLimit: 15,
+      questions: []
+    };
+    appState.editingPaperMode = 'new';
+  }
+
+  appState.editingPaper = paper;
+  appState.editingPaperSubjectId = subjectId;
+  appState.currentView = 'editPaper';
+  render();
+}
+
+function renderEditor() {
+  const paper = appState.editingPaper;
+  const subject = appState.data.subjects.find(s => s.id === appState.editingPaperSubjectId);
+  const isNew = appState.editingPaperMode === 'new';
+
+  let html = `
+    <div class="editor-view">
+      <div class="editor-header">
+        <button class="btn btn-ghost" id="editorBackBtn">← 返回</button>
+        <h2>${isNew ? '手动新建试卷' : '手动编辑试卷'}</h2>
+      </div>
+
+      <div class="editor-meta">
+        <label>试卷名称：<input type="text" id="editorTitle" value="${escapeAttr(paper.title)}"></label>
+        <label>时间限制：<input type="number" id="editorTime" value="${paper.timeLimit}" min="1" max="180"> 分钟</label>
+        <span class="subject-tag">所属科目：${escapeHtml(subject ? subject.name : '')}</span>
+      </div>
+
+      <div class="editor-questions">
+        ${paper.questions.map((q, i) => renderQuestionEditor(q, i)).join('')}
+      </div>
+
+      <div class="editor-actions">
+        <button class="btn btn-primary" id="addQuestionBtn">+ 添加题目</button>
+      </div>
+
+      <div class="editor-footer">
+        <button class="btn btn-primary" id="savePaperBtn">${isNew ? '保存试卷' : '保存修改'}</button>
+        ${!isNew ? '<button class="btn" id="saveAsNewBtn">另存为新试卷</button>' : ''}
+        <button class="btn btn-ghost" id="editorCancelBtn">取消</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('content').innerHTML = html;
+  bindEditorEvents();
+}
+
+function renderQuestionEditor(q, index) {
+  const typeOptions = [
+    { value: 'single', label: '单选题' },
+    { value: 'multiple', label: '多选题' },
+    { value: 'judge', label: '判断题' }
+  ];
+
+  let optionsHtml = '';
+
+  if (q.type === 'single' || q.type === 'multiple') {
+    const optionRows = q.options.map(opt => {
+      let checked;
+      if (q.type === 'multiple') {
+        checked = Array.isArray(q.answer) && q.answer.includes(opt.label);
+      } else {
+        checked = q.answer === opt.label;
+      }
+      return `
+        <div class="option-editor">
+          <span class="option-label-badge">${escapeHtml(opt.label)}</span>
+          <input type="text" class="option-text-input" data-opt-label="${escapeAttr(opt.label)}" value="${escapeAttr(opt.text)}">
+          <label class="answer-check">
+            <input type="${q.type === 'multiple' ? 'checkbox' : 'radio'}"
+                   name="answer-${q.id}"
+                   data-opt-label="${escapeAttr(opt.label)}"
+                   ${checked ? 'checked' : ''}>
+            正确答案
+          </label>
+        </div>`;
+    }).join('');
+
+    optionsHtml = `
+      <div class="question-options-editor">
+        <label class="editor-label">选项与答案：</label>
+        ${optionRows}
+        <button class="btn btn-sm" data-action="add-option">+ 添加选项</button>
+      </div>`;
+  } else if (q.type === 'judge') {
+    const isTrue = q.answer === '对';
+    optionsHtml = `
+      <div class="question-options-editor">
+        <label class="editor-label">正确答案：</label>
+        <label><input type="radio" name="answer-${q.id}" value="对" ${isTrue ? 'checked' : ''}> 正确</label>
+        <label style="margin-left:16px;"><input type="radio" name="answer-${q.id}" value="错" ${!isTrue ? 'checked' : ''}> 错误</label>
+      </div>`;
+  }
+
+  return `
+    <div class="question-editor" data-q-index="${index}" data-q-id="${q.id}">
+      <div class="qe-header">
+        <span class="qe-number">第 ${index + 1} 题</span>
+        <select class="qe-type-select" data-q-index="${index}">
+          ${typeOptions.map(t => `<option value="${t.value}" ${q.type === t.value ? 'selected' : ''}>${t.label}</option>`).join('')}
+        </select>
+        <div class="qe-actions">
+          <button class="btn btn-sm" data-action="move-q-up" data-q-index="${index}" ${index === 0 ? 'disabled' : ''}>↑</button>
+          <button class="btn btn-sm" data-action="move-q-down" data-q-index="${index}" ${index === appState.editingPaper.questions.length - 1 ? 'disabled' : ''}>↓</button>
+          <button class="btn btn-sm btn-danger" data-action="delete-q" data-q-index="${index}">删除</button>
+        </div>
+      </div>
+      <textarea class="qe-stem" data-q-index="${index}" placeholder="输入题干...">${escapeHtml(q.stem || '')}</textarea>
+      ${optionsHtml}
+    </div>`;
+}
+
+function collectEditorState() {
+  const paper = appState.editingPaper;
+  const titleEl = document.getElementById('editorTitle');
+  const timeEl = document.getElementById('editorTime');
+  if (titleEl) paper.title = titleEl.value.trim() || '未命名试卷';
+  if (timeEl) paper.timeLimit = Math.max(1, parseInt(timeEl.value) || 15);
+
+  paper.questions = paper.questions.map((q, i) => {
+    const qEl = document.querySelector(`.question-editor[data-q-index="${i}"]`);
+    if (!qEl) return q;
+
+    const stemEl = qEl.querySelector('.qe-stem');
+    if (stemEl) q.stem = stemEl.value;
+
+    if (q.type === 'single' || q.type === 'multiple') {
+      qEl.querySelectorAll('.option-text-input').forEach(inp => {
+        const label = inp.dataset.optLabel;
+        const opt = q.options.find(o => o.label === label);
+        if (opt) opt.text = inp.value;
+      });
+      const checked = [...qEl.querySelectorAll('.answer-check input:checked')]
+        .map(c => c.dataset.optLabel);
+      if (q.type === 'single') {
+        q.answer = checked[0] || '';
+      } else {
+        q.answer = checked;
+      }
+    } else if (q.type === 'judge') {
+      const checked = qEl.querySelector(`input[name="answer-${q.id}"]:checked`);
+      q.answer = checked ? checked.value : '对';
+    }
+
+    return q;
+  });
+}
+
+function bindEditorEvents() {
+  document.getElementById('editorBackBtn').addEventListener('click', () => {
+    if (!confirm('返回后未保存的修改会丢失，确定吗？')) return;
+    appState.editingPaper = null;
+    appState.currentView = 'admin';
+    render();
+  });
+  document.getElementById('editorCancelBtn').addEventListener('click', () => {
+    if (!confirm('取消后未保存的修改会丢失，确定吗？')) return;
+    appState.editingPaper = null;
+    appState.currentView = 'admin';
+    render();
+  });
+
+  document.getElementById('addQuestionBtn').addEventListener('click', () => {
+    collectEditorState();
+    appState.editingPaper.questions.push({
+      id: generateId(),
+      type: 'single',
+      stem: '',
+      options: [
+        { label: 'A', text: '' },
+        { label: 'B', text: '' },
+        { label: 'C', text: '' },
+        { label: 'D', text: '' }
+      ],
+      answer: 'A'
+    });
+    render();
+  });
+
+  document.querySelectorAll('.qe-type-select').forEach(sel => {
+    sel.addEventListener('change', () => {
+      collectEditorState();
+      const idx = parseInt(sel.dataset.qIndex);
+      const q = appState.editingPaper.questions[idx];
+      q.type = sel.value;
+      if (q.type === 'judge') {
+        q.answer = '对';
+      } else if (q.type === 'single') {
+        if (!q.options || q.options.length === 0) {
+          q.options = ['A', 'B', 'C', 'D'].map(l => ({ label: l, text: '' }));
+        }
+        q.answer = q.options[0].label;
+      } else if (q.type === 'multiple') {
+        if (!q.options || q.options.length === 0) {
+          q.options = ['A', 'B', 'C', 'D'].map(l => ({ label: l, text: '' }));
+        }
+        q.answer = [];
+      }
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-action="delete-q"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      collectEditorState();
+      const idx = parseInt(btn.dataset.qIndex);
+      if (!confirm('确定删除这道题吗？')) return;
+      appState.editingPaper.questions.splice(idx, 1);
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-action="move-q-up"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      collectEditorState();
+      const idx = parseInt(btn.dataset.qIndex);
+      if (idx <= 0) return;
+      const arr = appState.editingPaper.questions;
+      [arr[idx - 1], arr[idx]] = [arr[idx], arr[idx - 1]];
+      render();
+    });
+  });
+  document.querySelectorAll('[data-action="move-q-down"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      collectEditorState();
+      const idx = parseInt(btn.dataset.qIndex);
+      const arr = appState.editingPaper.questions;
+      if (idx < 0 || idx >= arr.length - 1) return;
+      [arr[idx + 1], arr[idx]] = [arr[idx], arr[idx + 1]];
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-action="add-option"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      collectEditorState();
+      const qEl = btn.closest('.question-editor');
+      const idx = parseInt(qEl.dataset.qIndex);
+      const q = appState.editingPaper.questions[idx];
+      const existing = q.options.map(o => o.label);
+      const next = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').find(l => !existing.includes(l));
+      if (!next) { alert('选项已达上限'); return; }
+      q.options.push({ label: next, text: '' });
+      render();
+    });
+  });
+
+  document.getElementById('savePaperBtn').addEventListener('click', () => {
+    collectEditorState();
+    const paper = appState.editingPaper;
+    const subject = appState.data.subjects.find(s => s.id === appState.editingPaperSubjectId);
+
+    if (!paper.questions.length) { alert('请至少添加一道题目'); return; }
+    if (paper.questions.some(q => !q.stem.trim())) { alert('有题目题干为空，请补充'); return; }
+
+    if (appState.editingPaperMode === 'new') {
+      subject.papers.push(paper);
+      alert('试卷已创建。记得导出并替换 data.json 才会发布给其他人。');
+    } else {
+      const idx = subject.papers.findIndex(p => p.id === paper.id);
+      if (idx >= 0) subject.papers[idx] = paper;
+      alert('试卷已保存。记得导出并替换 data.json 才会发布给其他人。');
+    }
+    saveData();
+    appState.editingPaper = null;
+    appState.currentView = 'admin';
+    render();
+  });
+
+  const saveAsNewBtn = document.getElementById('saveAsNewBtn');
+  if (saveAsNewBtn) {
+    saveAsNewBtn.addEventListener('click', () => {
+      collectEditorState();
+      const paper = appState.editingPaper;
+      const subject = appState.data.subjects.find(s => s.id === appState.editingPaperSubjectId);
+
+      if (!paper.questions.length) { alert('请至少添加一道题目'); return; }
+      if (paper.questions.some(q => !q.stem.trim())) { alert('有题目题干为空，请补充'); return; }
+
+      const newPaper = JSON.parse(JSON.stringify(paper));
+      newPaper.id = generateId();
+      newPaper.title = paper.title + '（副本）';
+      newPaper.questions = newPaper.questions.map(q => ({ ...q, id: generateId() }));
+      subject.papers.push(newPaper);
+
+      saveData();
+      appState.editingPaper = null;
+      appState.currentView = 'admin';
+      render();
+      alert('已另存为新试卷。记得导出并替换 data.json 才会发布给其他人。');
+    });
+  }
+}
+
+/* ============================================================
+   阅读材料编辑器
+   ============================================================ */
+function openReadingEditor(subjectId, readingId) {
+  const subject = appState.data.subjects.find(s => s.id === subjectId);
+  if (!subject) return;
+
+  let reading;
+  if (readingId) {
+    const existing = (subject.readings || []).find(r => r.id === readingId);
+    if (!existing) return;
+    reading = JSON.parse(JSON.stringify(existing));
+    appState.editingReadingMode = 'edit';
+  } else {
+    reading = { id: generateId(), title: '', content: '' };
+    appState.editingReadingMode = 'new';
+  }
+
+  appState.editingReading = reading;
+  appState.editingReadingSubjectId = subjectId;
+  appState.currentView = 'editReading';
+  render();
+}
+
+function renderReadingEditor() {
+  const subject = appState.data.subjects.find(s => s.id === appState.editingReadingSubjectId);
+  const reading = appState.editingReading;
+  const isNew = appState.editingReadingMode === 'new';
+
+  document.getElementById('content').innerHTML = `
+    <div class="editor-view">
+      <div class="editor-header">
+        <button class="btn btn-ghost" id="readingEditorBackBtn">← 返回</button>
+        <h2>${isNew ? '新建阅读材料' : '编辑阅读材料'}</h2>
+      </div>
+      <div class="editor-meta">
+        <span class="subject-tag">所属科目：${escapeHtml(subject ? subject.name : '')}</span>
+      </div>
+      <div class="admin-section">
+        <input type="text" class="reading-editor-title" id="readingTitle"
+               placeholder="阅读材料标题" value="${escapeAttr(reading.title || '')}">
+        <textarea class="reading-editor-content" id="readingContent"
+                  placeholder="输入正文...">${escapeHtml(reading.content || '')}</textarea>
+        <div class="reading-format-hint">
+          支持简单格式：<br>
+          <code># 一级标题</code>、<code>## 二级标题</code>、<code>### 三级标题</code><br>
+          <code>**加粗文字**</code><br>
+          <code>- 列表项</code>（每行一个）<br>
+          空行分段，普通行自动成段。
+        </div>
+        <div class="editor-footer">
+          <button class="btn btn-primary" id="saveReadingBtn">${isNew ? '保存' : '保存修改'}</button>
+          <button class="btn btn-ghost" id="readingEditorCancelBtn">取消</button>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('readingEditorBackBtn').addEventListener('click', () => {
+    if (!confirm('返回后未保存的修改会丢失，确定吗？')) return;
+    appState.editingReading = null;
+    appState.currentView = 'admin';
+    render();
+  });
+  document.getElementById('readingEditorCancelBtn').addEventListener('click', () => {
+    if (!confirm('取消后未保存的修改会丢失，确定吗？')) return;
+    appState.editingReading = null;
+    appState.currentView = 'admin';
+    render();
+  });
+  document.getElementById('saveReadingBtn').addEventListener('click', () => {
+    const title = document.getElementById('readingTitle').value.trim();
+    const content = document.getElementById('readingContent').value;
+    if (!title) { alert('请填写标题'); return; }
+    const subject = appState.data.subjects.find(s => s.id === appState.editingReadingSubjectId);
+    if (!subject) return;
+    if (!Array.isArray(subject.readings)) subject.readings = [];
+
+    const newReading = {
+      id: appState.editingReading.id,
+      title: title,
+      content: content
+    };
+
+    if (appState.editingReadingMode === 'new') {
+      subject.readings.push(newReading);
+      alert('阅读材料已创建。记得导出并替换 data.json 才会发布给其他人。');
+    } else {
+      const idx = subject.readings.findIndex(r => r.id === appState.editingReading.id);
+      if (idx >= 0) subject.readings[idx] = newReading;
+      alert('阅读材料已保存。记得导出并替换 data.json 才会发布给其他人。');
+    }
+    saveData();
+    appState.editingReading = null;
+    appState.currentView = 'admin';
+    render();
+  });
+}
+
+/* ============================================================
+   管理员登录 / 退出（持久化）
+   ============================================================ */
+document.getElementById('adminToggleBtn').addEventListener('click', () => {
+  if (appState.isAdmin) {
+    if (!confirm('确定退出管理员模式吗？')) return;
+    localStorage.removeItem(ADMIN_LOGIN_KEY);
+    appState.isAdmin = false;
+    appState.editingPaper = null;
+    appState.editingReading = null;
+    appState.importSubjectId = null;
+    pauseTimerSegment();
+    appState.paperSession = null;
+    appState.currentView = 'welcome';
+    render();
+  } else {
+    const pwd = prompt('请输入管理员密码：');
+    if (pwd === null) return;
+    if (pwd === ADMIN_PASSWORD) {
+      localStorage.setItem(ADMIN_LOGIN_KEY, '1');
+      appState.isAdmin = true;
+      appState.currentView = 'admin';
+      render();
+    } else {
+      alert('密码错误');
+    }
+  }
+});
+
+/* ============================================================
+   提示按钮与标签切换
+   ============================================================ */
+document.getElementById('tipsBtn').addEventListener('click', () => {
+  document.getElementById('tipsModal').style.display = 'flex';
+});
+document.getElementById('closeTipsBtn').addEventListener('click', () => {
+  document.getElementById('tipsModal').style.display = 'none';
+});
+document.getElementById('tipsModal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) {
+    e.currentTarget.style.display = 'none';
+  }
+});
+document.querySelectorAll('.modal-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.modal-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.modal-tab-content').forEach(c => c.classList.remove('active'));
+    tab.classList.add('active');
+    const target = document.getElementById('tab-' + tab.dataset.tab);
+    if (target) target.classList.add('active');
+  });
+});
+
+/* ============================================================
+   手机端菜单切换
+   ============================================================ */
+document.getElementById('mobileMenuToggle').addEventListener('click', () => {
+  document.getElementById('sidebar').classList.toggle('mobile-open');
+});
+
+/* ============================================================
+   页面可见性 / 关闭前暂停计时
+   ============================================================ */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && appState.paperSession) {
+    pauseTimerSegment();
+    if (appState.currentView === 'paper') render();
+  }
+});
+window.addEventListener('beforeunload', () => {
+  if (appState.paperSession) pauseTimerSegment();
+});
+
+/* ============================================================
+   启动：从 data.json 加载题库
+   ============================================================ */
+async function bootstrap() {
+  let remote = null;
+  try {
+    const res = await fetch('./data.json', { cache: 'no-store' });
+    if (res.ok) {
+      const j = await res.json();
+      if (j && Array.isArray(j.subjects)) remote = j;
+    }
+  } catch (e) {
+    // file:// 打开或网络失败，忽略，走缓存/默认
+  }
+
+  const cachedRaw = localStorage.getItem(STORAGE_KEY);
+  let cached = null;
+  if (cachedRaw) {
+    try { cached = JSON.parse(cachedRaw); } catch (e) {}
+  }
+
+  if (remote) {
+    const remoteVer = remote.version || 0;
+    const cachedVer = cached ? (cached.version || 0) : -1;
+    if (!cached || cachedVer !== remoteVer) {
+      appState.data = remote;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
+    } else {
+      appState.data = cached;
+    }
+  } else if (cached) {
+    appState.data = cached;
+  } else {
+    appState.data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState.data));
+  }
+
+  appState.data.subjects.forEach(s => {
+    if (!Array.isArray(s.readings)) s.readings = [];
+  });
+
+  if (localStorage.getItem(ADMIN_LOGIN_KEY) === '1') {
+    appState.isAdmin = true;
+    appState.currentView = 'admin';
+  }
+  render();
+}
+
+bootstrap();
+</script>
+</body>
+</html>
