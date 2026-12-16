@@ -706,204 +706,7 @@ body {
    ============================================================ */
 const DEFAULT_DATA = {
   version: 1,
-  subjects: [
-    {
-      id: 'subj-chinese',
-      name: '语文',
-      papers: [
-        {
-          id: 'paper-chinese-1',
-          title: '语文基础测验（一）',
-          timeLimit: 15,
-          questions: [
-            {
-              id: 'q-c1-1', type: 'single',
-              stem: '“床前明月光”的下一句是？',
-              options: [
-                { label: 'A', text: '疑是地上霜' },
-                { label: 'B', text: '低头思故乡' },
-                { label: 'C', text: '举头望明月' },
-                { label: 'D', text: '春眠不觉晓' }
-              ],
-              answer: 'A'
-            },
-            {
-              id: 'q-c1-2', type: 'single',
-              stem: '下列哪部作品是鲁迅的小说集？',
-              options: [
-                { label: 'A', text: '《朝花夕拾》' },
-                { label: 'B', text: '《呐喊》' },
-                { label: 'C', text: '《背影》' },
-                { label: 'D', text: '《荷塘月色》' }
-              ],
-              answer: 'B'
-            },
-            {
-              id: 'q-c1-3', type: 'multiple',
-              stem: '下列属于“唐宋八大家”的有？（多选）',
-              options: [
-                { label: 'A', text: '韩愈' },
-                { label: 'B', text: '柳宗元' },
-                { label: 'C', text: '李白' },
-                { label: 'D', text: '苏轼' }
-              ],
-              answer: ['A', 'B', 'D']
-            },
-            {
-              id: 'q-c1-4', type: 'judge',
-              stem: '“但愿人长久，千里共婵娟”出自苏轼的《水调歌头》。',
-              answer: '对'
-            },
-            {
-              id: 'q-c1-5', type: 'judge',
-              stem: '“四书五经”中的“四书”包括《诗经》《尚书》《礼记》《周易》。',
-              answer: '错'
-            }
-          ]
-        }
-      ],
-      readings: [
-        {
-          id: 'reading-chinese-1',
-          title: '唐宋八大家简介',
-          content: '# 唐宋八大家\n\n唐宋八大家是唐宋时期八大散文代表作家的合称，即唐代的**韩愈、柳宗元**和宋代的**欧阳修、苏洵、苏轼、苏辙、王安石、曾巩**。\n\n## 唐代\n- 韩愈：倡导古文运动，代表作《师说》\n- 柳宗元：代表作《小石潭记》\n\n## 宋代\n- 欧阳修：北宋文坛领袖\n- 三苏：苏洵、苏轼、苏辙\n- 王安石：政治家、文学家\n- 曾巩：散文家'
-        }
-      ]
-    },
-    {
-      id: 'subj-math',
-      name: '数学',
-      papers: [
-        {
-          id: 'paper-math-1',
-          title: '数学基础测验（一）',
-          timeLimit: 10,
-          questions: [
-            {
-              id: 'q-m1-1', type: 'single',
-              stem: '2 的 10 次方等于多少？',
-              options: [
-                { label: 'A', text: '512' },
-                { label: 'B', text: '1024' },
-                { label: 'C', text: '2048' },
-                { label: 'D', text: '256' }
-              ],
-              answer: 'B'
-            },
-            {
-              id: 'q-m1-2', type: 'single',
-              stem: '一个三角形的内角和是多少度？',
-              options: [
-                { label: 'A', text: '90°' },
-                { label: 'B', text: '180°' },
-                { label: 'C', text: '270°' },
-                { label: 'D', text: '360°' }
-              ],
-              answer: 'B'
-            },
-            {
-              id: 'q-m1-3', type: 'multiple',
-              stem: '下列哪些数是质数？（多选）',
-              options: [
-                { label: 'A', text: '2' },
-                { label: 'B', text: '4' },
-                { label: 'C', text: '7' },
-                { label: 'D', text: '9' }
-              ],
-              answer: ['A', 'C']
-            },
-            {
-              id: 'q-m1-4', type: 'judge',
-              stem: '0 是自然数。',
-              answer: '对'
-            }
-          ]
-        },
-        {
-          id: 'paper-math-2',
-          title: '数学进阶测验（二）',
-          timeLimit: 20,
-          questions: [
-            {
-              id: 'q-m2-1', type: 'single',
-              stem: '若 x + 3 = 7，则 x 等于？',
-              options: [
-                { label: 'A', text: '3' },
-                { label: 'B', text: '4' },
-                { label: 'C', text: '5' },
-                { label: 'D', text: '10' }
-              ],
-              answer: 'B'
-            },
-            {
-              id: 'q-m2-2', type: 'multiple',
-              stem: '下列哪些图形是轴对称图形？（多选）',
-              options: [
-                { label: 'A', text: '正方形' },
-                { label: 'B', text: '圆' },
-                { label: 'C', text: '平行四边形' },
-                { label: 'D', text: '等边三角形' }
-              ],
-              answer: ['A', 'B', 'D']
-            },
-            {
-              id: 'q-m2-3', type: 'judge',
-              stem: '所有的偶数都是合数。',
-              answer: '错'
-            }
-          ]
-        }
-      ],
-      readings: []
-    },
-    {
-      id: 'subj-english',
-      name: '英语',
-      papers: [
-        {
-          id: 'paper-eng-1',
-          title: 'English Quiz 1',
-          timeLimit: 10,
-          questions: [
-            {
-              id: 'q-e1-1', type: 'single',
-              stem: 'Choose the correct answer: I ___ a student.',
-              options: [
-                { label: 'A', text: 'am' },
-                { label: 'B', text: 'is' },
-                { label: 'C', text: 'are' },
-                { label: 'D', text: 'be' }
-              ],
-              answer: 'A'
-            },
-            {
-              id: 'q-e1-2', type: 'single',
-              stem: 'What is the past tense of "go"?',
-              options: [
-                { label: 'A', text: 'goed' },
-                { label: 'B', text: 'went' },
-                { label: 'C', text: 'gone' },
-                { label: 'D', text: 'going' }
-              ],
-              answer: 'B'
-            },
-            {
-              id: 'q-e1-3', type: 'judge',
-              stem: '"The" is an article in English.',
-              answer: '对'
-            }
-          ]
-        }
-      ],
-      readings: [
-        {
-          id: 'reading-english-1',
-          title: '英语时态速记',
-          content: '# 常见英语时态\n\n## 一般现在时\n- 结构：主语 + 动词原形（第三人称单数加 s）\n- 用法：表示习惯性动作、客观事实\n- 例句：**I go to school every day.**\n\n## 一般过去时\n- 结构：主语 + 动词过去式\n- 用法：表示过去发生的动作\n- 例句：**He went to Beijing last year.**\n\n## 现在完成时\n- 结构：主语 + have/has + 过去分词\n- 用法：表示过去发生但对现在有影响的动作'
-        }
-      ]
-    }
-  ]
+  subjects: []
 };
 
 /* ============================================================
@@ -1123,8 +926,13 @@ function tickTimer() {
   const remaining = getRemainingSeconds();
   updateTimerDisplay(remaining);
   if (remaining <= 0) {
+    s.elapsedBase += (Date.now() - s.segmentStart) / 1000;
+    const maxElapsed = s.paper.timeLimit * 60;
+    if (s.elapsedBase > maxElapsed) s.elapsedBase = maxElapsed;
+    s.segmentStart = null;
     stopTimerLoop();
-    submitPaper();
+    persistSession();
+    updateTimerDisplay(0);
   }
 }
 
@@ -1135,10 +943,16 @@ function updateTimerDisplay(remaining) {
   el.textContent = formatTime(remaining);
   el.classList.toggle('warning', remaining <= 60);
   const hint = document.getElementById('timerHint');
-  if (hint) {
-    const s = appState.paperSession;
-    hint.textContent = (s && !s.segmentStart && s.elapsedBase > 0 && !s.progress.submitted)
-      ? '（已暂停，点击选项继续）' : '';
+  if (!hint) return;
+  const s = appState.paperSession;
+  if (!s || s.progress.submitted) {
+    hint.textContent = '';
+  } else if (remaining <= 0) {
+    hint.textContent = '（时间到，可继续作答，交卷后判分）';
+  } else if (!s.segmentStart && s.elapsedBase > 0) {
+    hint.textContent = '（已暂停，点击选项继续）';
+  } else {
+    hint.textContent = '';
   }
 }
 
@@ -1157,6 +971,7 @@ function ensureTimerStarted() {
   const s = appState.paperSession;
   if (!s || s.progress.submitted) return;
   if (s.segmentStart) return;
+  if (getRemainingSeconds() <= 0) return;
   s.segmentStart = Date.now();
   startTimerLoop();
 }
@@ -1352,7 +1167,6 @@ async function startPaper(paperId) {
 
   if (!progress.submitted && elapsedBase >= paper.timeLimit * 60) {
     elapsedBase = paper.timeLimit * 60;
-    progress.submitted = true;
   }
 
   appState.paperSession = { paper, subject, progress, elapsedBase, segmentStart: null };
@@ -1415,7 +1229,12 @@ function renderPaper() {
     timerHtml = `<span class="result-summary">得分 ${correctCount}/${total}</span>`;
   } else {
     const remaining = getRemainingSeconds();
-    const pauseHint = (!session.segmentStart && session.elapsedBase > 0) ? '（已暂停，点击选项继续）' : '';
+    let pauseHint = '';
+    if (remaining <= 0) {
+      pauseHint = '（时间到，可继续作答，交卷后判分）';
+    } else if (!session.segmentStart && session.elapsedBase > 0) {
+      pauseHint = '（已暂停，点击选项继续）';
+    }
     timerHtml = `
       <span class="timer ${remaining <= 60 ? 'warning' : ''}" id="timerDisplay">${formatTime(remaining)}</span>
       <span class="timer-hint" id="timerHint">${pauseHint}</span>`;
